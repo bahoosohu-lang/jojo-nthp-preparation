@@ -650,7 +650,7 @@
     }
 
     // =========================================================================
-    // ONLINE SYNC (Firebase Firestore) — accounts, dashboard & notices shared on every phone
+    // ONLINE SYNC + OFFLINE MODE (Firebase Firestore with offline storage)
     // PASTE YOUR FIREBASE CONFIG BELOW (Firebase Console > Project settings > Your apps > Web app)
     // =========================================================================
     const FIREBASE_CONFIG = {
@@ -663,8 +663,11 @@
     };
     const CLOUD_ENABLED = !!(window.firebase && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('PASTE'));
     let cloudDb = null;
-    let cloudReady = false;
-    const cloudSnap = {};          // candidate id -> last known cloud JSON
+    let cloudStarted = false;      // first data (cache or server) received
+    let serverSynced = false;      // first real server data received
+    let serverTimedOut = false;
+    let syncPending = false;       // local changes waiting to upload
+    const cloudSnapObj = {};       // candidate id -> last known cloud copy
     let cloudSettingsSnap = '';
     let cloudPushTimer = null;
 
@@ -676,6 +679,7 @@
       }
       return JSON.stringify(v);
     }
+    const cloneJson = o => JSON.parse(JSON.stringify(o));
 
     async function hashPassword(p) {
       try {
@@ -689,32 +693,81 @@
       return list.sort((a, b) => String(a.registeredAt || '').localeCompare(String(b.registeredAt || '')) || String(a.id).localeCompare(String(b.id)));
     }
 
+    function mergeAttempts(a, b) {
+      const map = new Map();
+      [...(a || []), ...(b || [])].forEach(h => {
+        const k = `${h.week}|${h.attemptNo}|${h.date}|${h.score}`;
+        if (!map.has(k)) map.set(k, h);
+      });
+      return [...map.values()].sort((x, y) => (x.week - y.week) || (x.attemptNo - y.attemptNo));
+    }
+
+    // Small status badge so you can always see if data is syncing
+    function setSyncBadge() {
+      let b = document.getElementById('sync-badge');
+      if (!b) {
+        b = document.createElement('div');
+        b.id = 'sync-badge';
+        document.body.appendChild(b);
+      }
+      let txt, cls;
+      if (!CLOUD_ENABLED) {
+        txt = '● Server not connected — data saved on this phone only';
+        cls = 'bg-rose-950 border-rose-500 text-rose-100';
+      } else if (!navigator.onLine) {
+        txt = '● Offline — saved on this phone, will upload when internet returns';
+        cls = 'bg-amber-950 border-amber-500 text-amber-100';
+      } else if (syncPending || !serverSynced) {
+        txt = '● Syncing…';
+        cls = 'bg-amber-950 border-amber-500 text-amber-100';
+      } else {
+        txt = '● Online — all data synced';
+        cls = 'bg-emerald-950 border-emerald-500 text-emerald-100';
+      }
+      b.className = 'fixed bottom-3 left-3 z-50 px-3 py-1.5 rounded-full text-[11px] font-bold border shadow-lg pointer-events-none ' + cls;
+      b.textContent = txt;
+    }
+
     function cloudPush() {
-      if (!CLOUD_ENABLED || !cloudReady) return;
+      if (!CLOUD_ENABLED || !cloudStarted) return;
       clearTimeout(cloudPushTimer);
       cloudPushTimer = setTimeout(cloudPushNow, 300);
     }
 
     async function cloudPushNow() {
+      if (!CLOUD_ENABLED || !cloudDb) return;
       try {
         for (const c of appState.candidates) {
           if (c.password) { c.passHash = await hashPassword(c.password); delete c.password; }
-          const clean = JSON.parse(JSON.stringify(c));
-          const key = stable(clean);
-          if (cloudSnap[c.id] !== key) {
-            cloudSnap[c.id] = key;
-            await cloudDb.collection('candidates').doc(c.id).set(clean);
+          const clean = cloneJson(c);
+          const prev = cloudSnapObj[c.id];
+          const ref = cloudDb.collection('candidates').doc(c.id);
+          if (!prev) {
+            if (!serverSynced && c.id === 'cand-101') continue; // never push the demo seed before knowing the server copy
+            cloudSnapObj[c.id] = clean;
+            ref.set(clean).catch(err => console.warn('save failed', err));
+          } else {
+            const changed = {};
+            let any = false;
+            Object.keys(clean).forEach(k => {
+              if (stable(clean[k]) !== stable(prev[k])) { changed[k] = clean[k]; any = true; }
+            });
+            if (any) {
+              cloudSnapObj[c.id] = clean;
+              ref.set(changed, { merge: true }).catch(err => console.warn('save failed', err));
+            }
           }
         }
         const settings = { globalUnlockCode: appState.globalUnlockCode, broadcastNotice: appState.broadcastNotice };
         const sk = stable(settings);
         if (sk !== cloudSettingsSnap) {
           cloudSettingsSnap = sk;
-          await cloudDb.collection('settings').doc('global').set(settings);
+          cloudDb.collection('settings').doc('global').set(settings).catch(err => console.warn('save failed', err));
         }
+        syncPending = true;
+        setSyncBadge();
       } catch (e) {
-        console.warn('Cloud save failed', e);
-        showToast('Could not save online. Check internet connection and try again.', 'error');
+        console.warn('Cloud save error', e);
       }
     }
 
@@ -731,6 +784,9 @@
     }
 
     function cloudInit() {
+      setSyncBadge();
+      window.addEventListener('online', () => { setSyncBadge(); cloudPush(); });
+      window.addEventListener('offline', setSyncBadge);
       if (!CLOUD_ENABLED) return;
       try {
         firebase.initializeApp(FIREBASE_CONFIG);
@@ -739,40 +795,67 @@
         console.warn('Firebase init failed', e);
         return;
       }
-      setTimeout(() => {
-        if (!cloudReady) showToast('Cannot reach the online server yet. Check your internet connection and reload the page.', 'error');
-      }, 12000);
+      setTimeout(() => { if (!serverSynced) { serverTimedOut = true; setSyncBadge(); } }, 9000);
+      // Offline storage: keeps data on the phone and uploads automatically when internet returns
+      const begin = () => startCloudListeners();
+      try {
+        cloudDb.enablePersistence({ synchronizeTabs: true }).then(begin, begin);
+      } catch (e) { begin(); }
+    }
 
-      let firstCandidates = true;
-      cloudDb.collection('candidates').onSnapshot(snap => {
-        if (firstCandidates && snap.metadata.fromCache) return;
+    function startCloudListeners() {
+      cloudDb.collection('candidates').onSnapshot({ includeMetadataChanges: true }, snap => {
+        const fromServer = !snap.metadata.fromCache;
+        syncPending = snap.metadata.hasPendingWrites;
+        if (!cloudStarted && snap.metadata.fromCache && snap.empty && navigator.onLine) { setSyncBadge(); return; }
+
         const remote = [];
         snap.forEach(d => remote.push(d.data()));
+        const beforeKey = stable(appState.candidates);
+        const prevList = appState.candidates.slice();
         const me = getActiveCandidate();
         const myBefore = me ? stable(me) : null;
 
-        if (firstCandidates) {
-          firstCandidates = false;
+        if (!cloudStarted) {
+          cloudStarted = true;
+          const localById = {};
+          appState.candidates.forEach(c => { localById[c.id] = c; });
+          remote.forEach(c => {
+            cloudSnapObj[c.id] = cloneJson(c);
+            const l = localById[c.id];
+            if (l && l.testHistory && l.testHistory.length) {
+              const merged = mergeAttempts(c.testHistory, l.testHistory);
+              if (merged.length > (c.testHistory || []).length) c.testHistory = merged; // keep tests saved offline
+            }
+          });
           const remoteIds = new Set(remote.map(c => c.id));
           const localOnly = appState.candidates.filter(c => !remoteIds.has(c.id));
-          remote.forEach(c => { cloudSnap[c.id] = stable(c); });
           appState.candidates = sortCandidates([...remote, ...localOnly]);
-          cloudReady = true;
-          cloudPush();
-          if (appState.currentUser && appState.currentUser.role === 'admin') {
-            const pending = appState.candidates.filter(c => c.admissionStatus === 'Pending').length;
-            if (pending) showToast(`${pending} candidate(s) waiting for approval.`, 'gold');
-          }
         } else {
-          const prevIds = new Set(appState.candidates.map(c => c.id));
-          const added = remote.filter(c => !prevIds.has(c.id));
-          remote.forEach(c => { cloudSnap[c.id] = stable(c); });
+          remote.forEach(c => { cloudSnapObj[c.id] = cloneJson(c); });
           const remoteIds = new Set(remote.map(c => c.id));
-          const unsent = appState.candidates.filter(c => !remoteIds.has(c.id) && cloudSnap[c.id] === undefined);
+          const unsent = appState.candidates.filter(c => !remoteIds.has(c.id) && cloudSnapObj[c.id] === undefined);
           appState.candidates = sortCandidates([...remote, ...unsent]);
-          if (appState.currentUser && appState.currentUser.role === 'admin') {
-            added.forEach(c => showToast(`🔔 New registration: ${c.fullName} (${c.mobile})`, 'gold'));
-          }
+        }
+
+        if (fromServer && !serverSynced) { serverSynced = true; }
+        const isAdmin = appState.currentUser && appState.currentUser.role === 'admin';
+        if (isAdmin && cloudStarted) {
+          const prevMap = {};
+          prevList.forEach(c => { prevMap[c.id] = c; });
+          appState.candidates.forEach(c => {
+            const old = prevMap[c.id];
+            if (!old) {
+              if (prevList.length) showToast(`🔔 New registration: ${c.fullName} (${c.mobile})`, 'gold');
+            } else {
+              const oldN = (old.testHistory || []).length;
+              const newH = c.testHistory || [];
+              if (newH.length > oldN) {
+                const h = newH[newH.length - 1];
+                showToast(`📝 ${c.fullName} submitted Week ${h.week} test: ${h.score}/${h.total} (${h.percentage}%)`, 'gold');
+              }
+            }
+          });
         }
 
         const meAfter = getActiveCandidate();
@@ -780,27 +863,31 @@
           if (me.feeNotice !== meAfter.feeNotice) showToast('New message from Principal Nadeem: ' + meAfter.feeNotice, 'gold');
           else if (me.admissionStatus !== meAfter.admissionStatus) showToast('Your admission status is now: ' + meAfter.admissionStatus, 'gold');
         }
+
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-        softRender();
+        setSyncBadge();
+        cloudPush();
+        if (stable(appState.candidates) !== beforeKey) softRender();
       }, err => {
         console.warn('Cloud listener error', err);
-        showToast('Online database error. Check Firebase rules / config.', 'error');
+        showToast('Online database error. Check your Firebase rules / config.', 'error');
       });
 
       cloudDb.collection('settings').doc('global').onSnapshot(doc => {
-        if (doc.metadata.fromCache && !doc.exists) return;
         if (!doc.exists) return;
         const d = doc.data();
         cloudSettingsSnap = stable({ globalUnlockCode: d.globalUnlockCode, broadcastNotice: d.broadcastNotice });
+        const changed = (d.globalUnlockCode && d.globalUnlockCode !== appState.globalUnlockCode) ||
+                        (d.broadcastNotice && d.broadcastNotice !== appState.broadcastNotice);
         if (d.globalUnlockCode) appState.globalUnlockCode = d.globalUnlockCode;
         if (d.broadcastNotice) appState.broadcastNotice = d.broadcastNotice;
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-        softRender();
+        if (changed) softRender();
       });
     }
 
     function cloudNotReady() {
-      if (CLOUD_ENABLED && !cloudReady) {
+      if (CLOUD_ENABLED && !serverSynced && !serverTimedOut && navigator.onLine) {
         showToast('Connecting to the online server… please wait a few seconds and try again.', 'error');
         return true;
       }
@@ -1040,14 +1127,19 @@
 
     async function handleCandidateSignIn(e) {
       e.preventDefault();
-      if (cloudNotReady()) return;
       const mobile = document.getElementById('si-mobile').value.trim();
       const password = document.getElementById('si-password').value.trim();
       const ph = await hashPassword(password);
 
       const found = appState.candidates.find(c => c.mobile === mobile && (c.passHash === ph || c.password === password));
       if (!found) {
-        showToast('Invalid Mobile Number or Password. Try demo: 03001234567 / 123', 'error');
+        if (CLOUD_ENABLED && !serverSynced && !serverTimedOut && navigator.onLine) {
+          showToast('Checking online records… please try again in a few seconds.', 'error');
+        } else if (!navigator.onLine) {
+          showToast('No saved account for this number on this phone. Connect to the internet once, then sign in.', 'error');
+        } else {
+          showToast('Invalid Mobile Number or Password.', 'error');
+        }
         return;
       }
 
@@ -1593,6 +1685,7 @@
       const attemptRecord = {
         week: weekNum,
         date: new Date().toISOString().split('T')[0],
+        submittedAt: new Date().toISOString(),
         attemptNo: existingAttempts + 1,
         score: rawScore,
         correct,
@@ -2532,6 +2625,83 @@
       showToast('Owner Unlock Code & Global Announcement updated!', 'success');
     }
 
+    const adminOpenTests = new Set();
+    function adminDetailToggle(id, open) { if (open) adminOpenTests.add(id); else adminOpenTests.delete(id); }
+
+    function fmtAttemptTime(h) {
+      try {
+        if (h.submittedAt) return new Date(h.submittedAt).toLocaleString([], { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      } catch (e) {}
+      return h.date || '';
+    }
+
+    function allAttempts() {
+      const out = [];
+      appState.candidates.forEach(c => (c.testHistory || []).forEach(h => out.push({ c, h })));
+      out.sort((a, b) => String(b.h.submittedAt || b.h.date || '').localeCompare(String(a.h.submittedAt || a.h.date || '')));
+      return out;
+    }
+
+    function pctColor(p) { return p >= 80 ? 'text-emerald-400' : p >= 50 ? 'text-amber-300' : 'text-rose-400'; }
+
+    function renderAdminCandidateTests(c) {
+      const hist = c.testHistory || [];
+      const best = hist.length ? Math.max(...hist.map(h => h.percentage || 0)) : 0;
+      const avg = hist.length ? Math.round(hist.reduce((s, h) => s + (h.percentage || 0), 0) / hist.length * 10) / 10 : 0;
+      const rows = hist.length ? hist.slice().reverse().map(h => `
+        <tr class="border-t border-slate-800">
+          <td class="p-2.5 text-white font-semibold">Week ${h.week}</td>
+          <td class="p-2.5 text-slate-300">#${h.attemptNo}</td>
+          <td class="p-2.5 text-slate-400 whitespace-nowrap">${fmtAttemptTime(h)}</td>
+          <td class="p-2.5 font-bold text-white">${h.score}/${h.total}</td>
+          <td class="p-2.5 font-bold ${pctColor(h.percentage)}">${h.percentage}%</td>
+          <td class="p-2.5 text-emerald-400">${h.correct ?? '-'}</td>
+          <td class="p-2.5 text-rose-400">${h.wrong ?? '-'}</td>
+          <td class="p-2.5 text-slate-400">${h.unanswered ?? '-'}</td>
+        </tr>`).join('') : `<tr><td colspan="8" class="p-3 text-slate-500 text-center">No test attempts yet.</td></tr>`;
+      return `
+        <details class="pt-3 border-t border-slate-800/80" ${adminOpenTests.has(c.id) ? 'open' : ''} ontoggle="adminDetailToggle('${c.id}', this.open)">
+          <summary class="cursor-pointer text-xs font-bold text-gold-400 select-none">
+            <i class="fa-solid fa-chart-line mr-1"></i> Test Records — ${hist.length} attempt(s) · Best ${best}% · Average ${avg}%
+          </summary>
+          <div class="overflow-x-auto mt-3">
+            <table class="w-full text-xs text-left">
+              <thead class="text-slate-500 uppercase text-[10px]">
+                <tr><th class="p-2.5">Week</th><th class="p-2.5">Try</th><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Score</th><th class="p-2.5">%</th><th class="p-2.5">Right</th><th class="p-2.5">Wrong</th><th class="p-2.5">Skipped</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </details>`;
+    }
+
+    function renderAdminRecentAttempts() {
+      const list = allAttempts().slice(0, 30);
+      const rows = list.length ? list.map(({ c, h }) => `
+        <tr class="border-t border-slate-800">
+          <td class="p-2.5 text-white font-semibold whitespace-nowrap">${c.fullName}</td>
+          <td class="p-2.5 text-gold-400 font-mono">${c.rollNumber || ''}</td>
+          <td class="p-2.5 text-slate-300">Week ${h.week} · #${h.attemptNo}</td>
+          <td class="p-2.5 text-slate-400 whitespace-nowrap">${fmtAttemptTime(h)}</td>
+          <td class="p-2.5 font-bold text-white">${h.score}/${h.total}</td>
+          <td class="p-2.5 font-bold ${pctColor(h.percentage)}">${h.percentage}%</td>
+        </tr>`).join('') : `<tr><td colspan="6" class="p-4 text-slate-500 text-center">No tests attempted yet. Records appear here automatically.</td></tr>`;
+      return `
+        <div class="bg-navydeep border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2 mb-3">
+            <i class="fa-solid fa-clipboard-list text-gold-400"></i> Recent Test Attempts (All Candidates)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="text-slate-500 uppercase text-[10px]">
+                <tr><th class="p-2.5">Candidate</th><th class="p-2.5">Roll No</th><th class="p-2.5">Test</th><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Score</th><th class="p-2.5">%</th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
     function renderAdminDashboard() {
       const totalCands = appState.candidates.length;
       const approvedCands = appState.candidates.filter(c => c.admissionStatus === 'Approved').length;
@@ -2557,7 +2727,7 @@
           </div>
 
           <!-- Stats Row -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="bg-navydeep border border-slate-800 rounded-2xl p-4">
               <div class="text-xs text-slate-400">Total Registered Candidates</div>
               <div class="text-2xl font-extrabold text-white mt-1">${totalCands}</div>
@@ -2573,6 +2743,10 @@
             <div class="bg-navydeep border border-slate-800 rounded-2xl p-4">
               <div class="text-xs text-slate-400">PDF Download Requests</div>
               <div class="text-2xl font-extrabold text-sky-400 mt-1">${pdfRequests}</div>
+            </div>
+            <div class="bg-navydeep border border-slate-800 rounded-2xl p-4">
+              <div class="text-xs text-slate-400">Total Test Attempts</div>
+              <div class="text-2xl font-extrabold text-gold-400 mt-1">${allAttempts().length}</div>
             </div>
           </div>
 
@@ -2592,6 +2766,8 @@
               </button>
             </div>
           </form>
+
+          ${renderAdminRecentAttempts()}
 
           <!-- Candidate Management Cards / Table -->
           <div class="space-y-4">
@@ -2657,6 +2833,7 @@
                       </button>
                     </div>
                   </div>
+                  ${renderAdminCandidateTests(c)}
                 </div>
               `;
             }).join('')}
@@ -2682,6 +2859,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       cloudInit();
       renderApp();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline cache not available', err));
+      }
     });
   </script>
 </body>
