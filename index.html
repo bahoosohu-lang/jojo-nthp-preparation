@@ -12,6 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Noto+Naskh+Arabic:wght@500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Firebase (shared online database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -643,6 +646,165 @@
       } catch (e) {
         console.warn('Storage quota warning:', e);
       }
+      cloudPush();
+    }
+
+    // =========================================================================
+    // ONLINE SYNC (Firebase Firestore) — accounts, dashboard & notices shared on every phone
+    // PASTE YOUR FIREBASE CONFIG BELOW (Firebase Console > Project settings > Your apps > Web app)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "PASTE_API_KEY",
+      authDomain: "PASTE_AUTH_DOMAIN",
+      projectId: "PASTE_PROJECT_ID",
+      storageBucket: "PASTE_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_SENDER_ID",
+      appId: "PASTE_APP_ID"
+    };
+    const CLOUD_ENABLED = !!(window.firebase && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('PASTE'));
+    let cloudDb = null;
+    let cloudReady = false;
+    const cloudSnap = {};          // candidate id -> last known cloud JSON
+    let cloudSettingsSnap = '';
+    let cloudPushTimer = null;
+
+    function stable(v) {
+      if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+      if (v && typeof v === 'object') {
+        return '{' + Object.keys(v).filter(k => v[k] !== undefined).sort()
+          .map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+      }
+      return JSON.stringify(v);
+    }
+
+    async function hashPassword(p) {
+      try {
+        const buf = new TextEncoder().encode('jojo-nthp::' + p);
+        const d = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(d)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) { return 'plain::' + p; }
+    }
+
+    function sortCandidates(list) {
+      return list.sort((a, b) => String(a.registeredAt || '').localeCompare(String(b.registeredAt || '')) || String(a.id).localeCompare(String(b.id)));
+    }
+
+    function cloudPush() {
+      if (!CLOUD_ENABLED || !cloudReady) return;
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(cloudPushNow, 300);
+    }
+
+    async function cloudPushNow() {
+      try {
+        for (const c of appState.candidates) {
+          if (c.password) { c.passHash = await hashPassword(c.password); delete c.password; }
+          const clean = JSON.parse(JSON.stringify(c));
+          const key = stable(clean);
+          if (cloudSnap[c.id] !== key) {
+            cloudSnap[c.id] = key;
+            await cloudDb.collection('candidates').doc(c.id).set(clean);
+          }
+        }
+        const settings = { globalUnlockCode: appState.globalUnlockCode, broadcastNotice: appState.broadcastNotice };
+        const sk = stable(settings);
+        if (sk !== cloudSettingsSnap) {
+          cloudSettingsSnap = sk;
+          await cloudDb.collection('settings').doc('global').set(settings);
+        }
+      } catch (e) {
+        console.warn('Cloud save failed', e);
+        showToast('Could not save online. Check internet connection and try again.', 'error');
+      }
+    }
+
+    let softRenderTimer = null;
+    function softRender() {
+      if (appState.activeView === 'auth') return;
+      const el = document.activeElement;
+      if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) {
+        clearTimeout(softRenderTimer);
+        softRenderTimer = setTimeout(softRender, 2500);
+        return;
+      }
+      renderApp();
+    }
+
+    function cloudInit() {
+      if (!CLOUD_ENABLED) return;
+      try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        cloudDb = firebase.firestore();
+      } catch (e) {
+        console.warn('Firebase init failed', e);
+        return;
+      }
+      setTimeout(() => {
+        if (!cloudReady) showToast('Cannot reach the online server yet. Check your internet connection and reload the page.', 'error');
+      }, 12000);
+
+      let firstCandidates = true;
+      cloudDb.collection('candidates').onSnapshot(snap => {
+        if (firstCandidates && snap.metadata.fromCache) return;
+        const remote = [];
+        snap.forEach(d => remote.push(d.data()));
+        const me = getActiveCandidate();
+        const myBefore = me ? stable(me) : null;
+
+        if (firstCandidates) {
+          firstCandidates = false;
+          const remoteIds = new Set(remote.map(c => c.id));
+          const localOnly = appState.candidates.filter(c => !remoteIds.has(c.id));
+          remote.forEach(c => { cloudSnap[c.id] = stable(c); });
+          appState.candidates = sortCandidates([...remote, ...localOnly]);
+          cloudReady = true;
+          cloudPush();
+          if (appState.currentUser && appState.currentUser.role === 'admin') {
+            const pending = appState.candidates.filter(c => c.admissionStatus === 'Pending').length;
+            if (pending) showToast(`${pending} candidate(s) waiting for approval.`, 'gold');
+          }
+        } else {
+          const prevIds = new Set(appState.candidates.map(c => c.id));
+          const added = remote.filter(c => !prevIds.has(c.id));
+          remote.forEach(c => { cloudSnap[c.id] = stable(c); });
+          const remoteIds = new Set(remote.map(c => c.id));
+          const unsent = appState.candidates.filter(c => !remoteIds.has(c.id) && cloudSnap[c.id] === undefined);
+          appState.candidates = sortCandidates([...remote, ...unsent]);
+          if (appState.currentUser && appState.currentUser.role === 'admin') {
+            added.forEach(c => showToast(`🔔 New registration: ${c.fullName} (${c.mobile})`, 'gold'));
+          }
+        }
+
+        const meAfter = getActiveCandidate();
+        if (me && meAfter && myBefore !== stable(meAfter)) {
+          if (me.feeNotice !== meAfter.feeNotice) showToast('New message from Principal Nadeem: ' + meAfter.feeNotice, 'gold');
+          else if (me.admissionStatus !== meAfter.admissionStatus) showToast('Your admission status is now: ' + meAfter.admissionStatus, 'gold');
+        }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        softRender();
+      }, err => {
+        console.warn('Cloud listener error', err);
+        showToast('Online database error. Check Firebase rules / config.', 'error');
+      });
+
+      cloudDb.collection('settings').doc('global').onSnapshot(doc => {
+        if (doc.metadata.fromCache && !doc.exists) return;
+        if (!doc.exists) return;
+        const d = doc.data();
+        cloudSettingsSnap = stable({ globalUnlockCode: d.globalUnlockCode, broadcastNotice: d.broadcastNotice });
+        if (d.globalUnlockCode) appState.globalUnlockCode = d.globalUnlockCode;
+        if (d.broadcastNotice) appState.broadcastNotice = d.broadcastNotice;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+        softRender();
+      });
+    }
+
+    function cloudNotReady() {
+      if (CLOUD_ENABLED && !cloudReady) {
+        showToast('Connecting to the online server… please wait a few seconds and try again.', 'error');
+        return true;
+      }
+      return false;
     }
 
     // Toast Feedback Helper (No alert() ever used)
@@ -799,18 +961,29 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (e) {
-        uploadedAvatarBase64 = e.target.result;
-        const preview = document.getElementById('signup-avatar-preview');
-        if (preview) {
-          preview.src = uploadedAvatarBase64;
-          preview.classList.remove('hidden');
-        }
+        const img = new Image();
+        img.onload = function () {
+          const max = 240;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * scale);
+          cv.height = Math.round(img.height * scale);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          uploadedAvatarBase64 = cv.toDataURL('image/jpeg', 0.75);
+          const preview = document.getElementById('signup-avatar-preview');
+          if (preview) {
+            preview.src = uploadedAvatarBase64;
+            preview.classList.remove('hidden');
+          }
+        };
+        img.src = e.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function handleCandidateSignUp(e) {
+    async function handleCandidateSignUp(e) {
       e.preventDefault();
+      if (cloudNotReady()) return;
       const fullName = document.getElementById('su-name').value.trim();
       const fatherName = document.getElementById('su-father').value.trim();
       const caste = document.getElementById('su-caste').value.trim();
@@ -829,6 +1002,7 @@
         return;
       }
 
+      const passHash = await hashPassword(password);
       const nextNum = String(appState.candidates.length + 1).padStart(3, '0');
       const autoRoll = `JTC-NTHP-2026-${nextNum}`;
       const todayStr = new Date().toISOString().split('T')[0];
@@ -839,7 +1013,7 @@
         fatherName,
         caste,
         mobile,
-        password,
+        passHash,
         cnic: cnic || 'Not Provided (Optional)',
         avatar: uploadedAvatarBase64 || '',
         rollNumber: autoRoll,
@@ -864,12 +1038,14 @@
       showToast(`Welcome ${fullName}! Account created. Auto Roll No: ${autoRoll}`, 'success');
     }
 
-    function handleCandidateSignIn(e) {
+    async function handleCandidateSignIn(e) {
       e.preventDefault();
+      if (cloudNotReady()) return;
       const mobile = document.getElementById('si-mobile').value.trim();
       const password = document.getElementById('si-password').value.trim();
+      const ph = await hashPassword(password);
 
-      const found = appState.candidates.find(c => c.mobile === mobile && c.password === password);
+      const found = appState.candidates.find(c => c.mobile === mobile && (c.passHash === ph || c.password === password));
       if (!found) {
         showToast('Invalid Mobile Number or Password. Try demo: 03001234567 / 123', 'error');
         return;
@@ -894,6 +1070,8 @@
         saveState();
         renderApp();
         showToast('Welcome Principal Nadeem Muhammad Sohu! Owner Dashboard Unlocked.', 'gold');
+        const pendingN = appState.candidates.filter(c => c.admissionStatus === 'Pending').length;
+        if (pendingN) setTimeout(() => showToast(`🔔 ${pendingN} candidate(s) waiting for your approval.`, 'gold'), 600);
       } else {
         showToast('Incorrect Admin Name or Password.', 'error');
       }
@@ -2502,6 +2680,7 @@
 
     // Boot Application
     window.addEventListener('DOMContentLoaded', () => {
+      cloudInit();
       renderApp();
     });
   </script>
