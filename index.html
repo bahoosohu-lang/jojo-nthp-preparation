@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#064730" />
   <title>NTHP Preparation — Jojo Tuition Center | Principal Nadeem Muhammad Sohu</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,10 +22,10 @@
       theme: {
         extend: {
           colors: {
-            obsidian: '#07090f',
-            navydeep: '#0b1120',
-            navymid: '#111827',
-            navycard: '#161f33',
+            obsidian: '#052a1a',
+            navydeep: '#0a4a31',
+            navymid: '#0d5a3b',
+            navycard: '#11674a',
             gold: {
               300: '#fde047',
               400: '#facc15',
@@ -46,7 +47,7 @@
 
   <style>
     body {
-      background-color: #07090f;
+      background-color: #052a1a;
       color: #f8fafc;
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
@@ -54,7 +55,7 @@
 
     /* Gold shimmer & custom scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-track { background: #0a4a31; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #eab308; }
 
@@ -87,7 +88,7 @@
     .certificate-outer {
       background: #fffdf7;
       color: #0f172a;
-      border: 10px solid #0b1120;
+      border: 10px solid #0a4a31;
       outline: 4px solid #ca8a04;
       outline-offset: -16px;
       position: relative;
@@ -110,6 +111,47 @@
     .corner-tr { top: 20px; right: 20px; border-top: 4px solid; border-right: 4px solid; }
     .corner-bl { bottom: 20px; left: 20px; border-bottom: 4px solid; border-left: 4px solid; }
     .corner-br { bottom: 20px; right: 20px; border-bottom: 4px solid; border-right: 4px solid; }
+
+    /* ===== Professional Green Theme ===== */
+    body {
+      background:
+        radial-gradient(900px 480px at 10% -8%, rgba(250, 204, 21, 0.14), transparent 62%),
+        linear-gradient(145deg, #0f8f5a 0%, #0a7048 48%, #07583a 100%) !important;
+      background-attachment: fixed !important;
+      color: #f1faf5;
+      -webkit-font-smoothing: antialiased;
+      letter-spacing: 0.005em;
+    }
+    header.sticky {
+      background: linear-gradient(180deg, rgba(5, 42, 26, 0.97), rgba(10, 74, 49, 0.95)) !important;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.40) !important;
+      box-shadow: 0 8px 26px -12px rgba(0, 0, 0, 0.6);
+    }
+    footer { background: linear-gradient(180deg, #0a4a31, #052a1a) !important; border-top: 1px solid rgba(250, 204, 21, 0.28) !important; }
+    .rounded-2xl, .rounded-3xl { box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.6); }
+    [class*="border-slate-800"] { border-color: rgba(167, 243, 208, 0.17) !important; }
+    [class*="border-slate-700"] { border-color: rgba(167, 243, 208, 0.30) !important; }
+    .bg-slate-800 { background-color: #0d5a3b !important; }
+    .bg-slate-900 { background-color: #073d27 !important; }
+    .hover\:bg-slate-700:hover { background-color: #11704a !important; }
+    .text-slate-200 { color: #e6f6ee !important; }
+    .text-slate-300 { color: #d3ece0 !important; }
+    .text-slate-400 { color: #b4d6c4 !important; }
+    .text-slate-500 { color: #93bfa9 !important; }
+    ::-webkit-scrollbar-track { background: #052a1a; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:active { transform: scale(0.985); }
+    input:focus, textarea:focus, select:focus { box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.18); }
+    @media (max-width: 640px) { input, textarea, select { font-size: 16px !important; } }
+    /* keep printed documents exactly as before */
+    #print-area .text-slate-200 { color: #e2e8f0 !important; }
+    #print-area .text-slate-300 { color: #cbd5e1 !important; }
+    #print-area .text-slate-400 { color: #94a3b8 !important; }
+    #print-area .text-slate-500 { color: #64748b !important; }
+    #print-area [class*="border-slate-800"] { border-color: #1e293b !important; }
+    #print-area [class*="border-slate-700"] { border-color: #334155 !important; }
+    #print-area .rounded-2xl, #print-area .rounded-3xl { box-shadow: none; }
+    .chat-scroll { scroll-behavior: smooth; }
 
     /* Print isolation so clicking Print prints ONLY the active print document cleanly */
     @media print {
@@ -594,6 +636,10 @@
         candidateTab: 'schedule', // 'schedule' | 'study' | 'test' | 'oneliner' | 'report' | 'courses'
         selectedWeek: 1,
         selectedDay: 1,
+        messages: [],          // chat room messages
+        chatSeen: {},          // last-read markers (this phone only)
+        adminTab: 'overview',
+        adminChatThread: null,
         studyLanguage: 'en', // 'en' | 'ur' | 'sd'
         globalUnlockCode: 'JOJO-2026',
         broadcastNotice: 'Welcome to Jojo Tuition Center NTHP Batch! Day 1 Demo Class is FREE for all students. Contact Principal Nadeem Muhammad Sohu (0341-3113193) for full batch activation.',
@@ -654,12 +700,12 @@
     // PASTE YOUR FIREBASE CONFIG BELOW (Firebase Console > Project settings > Your apps > Web app)
     // =========================================================================
     const FIREBASE_CONFIG = {
-      apiKey: "PASTE_API_KEY",
-      authDomain: "PASTE_AUTH_DOMAIN",
-      projectId: "PASTE_PROJECT_ID",
-      storageBucket: "PASTE_STORAGE_BUCKET",
-      messagingSenderId: "PASTE_SENDER_ID",
-      appId: "PASTE_APP_ID"
+      apiKey: "AIzaSyBUW6gDpE1TlKtobhgVf7VlVGrQTSSwTHc",
+      authDomain: "jojo-nthp.firebaseapp.com",
+      projectId: "jojo-nthp",
+      storageBucket: "jojo-nthp.firebasestorage.app",
+      messagingSenderId: "94938294367",
+      appId: "1:94938294367:web:28f9f18cd5ac6f95f953ea"
     };
     const CLOUD_ENABLED = !!(window.firebase && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('PASTE'));
     let cloudDb = null;
@@ -668,6 +714,7 @@
     let serverTimedOut = false;
     let syncPending = false;       // local changes waiting to upload
     const cloudSnapObj = {};       // candidate id -> last known cloud copy
+    const msgSent = new Set();     // chat messages already uploaded
     let cloudSettingsSnap = '';
     let cloudPushTimer = null;
 
@@ -696,10 +743,10 @@
     function mergeAttempts(a, b) {
       const map = new Map();
       [...(a || []), ...(b || [])].forEach(h => {
-        const k = `${h.week}|${h.attemptNo}|${h.date}|${h.score}`;
+        const k = `${h.drill !== undefined ? 'd' + h.drill : 'w' + h.week}|${h.attemptNo}|${h.submittedAt || h.date}|${h.score}`;
         if (!map.has(k)) map.set(k, h);
       });
-      return [...map.values()].sort((x, y) => (x.week - y.week) || (x.attemptNo - y.attemptNo));
+      return [...map.values()].sort((x, y) => String(x.submittedAt || x.date || '').localeCompare(String(y.submittedAt || y.date || '')));
     }
 
     // Small status badge so you can always see if data is syncing
@@ -758,6 +805,13 @@
             }
           }
         }
+        const msgCut = new Date(Date.now() - 90 * 86400000).toISOString();
+        for (const m of appState.messages) {
+          if (!msgSent.has(m.id) && m.at > msgCut) {
+            msgSent.add(m.id);
+            cloudDb.collection('messages').doc(m.id).set(m).catch(err => console.warn('message save failed', err));
+          }
+        }
         const settings = { globalUnlockCode: appState.globalUnlockCode, broadcastNotice: appState.broadcastNotice };
         const sk = stable(settings);
         if (sk !== cloudSettingsSnap) {
@@ -785,8 +839,8 @@
 
     function cloudInit() {
       setSyncBadge();
-      window.addEventListener('online', () => { setSyncBadge(); cloudPush(); });
-      window.addEventListener('offline', setSyncBadge);
+      window.addEventListener('online', () => { setSyncBadge(); cloudPush(); showToast('Internet is back — uploading your saved data to the Owner Dashboard…', 'success'); });
+      window.addEventListener('offline', () => { setSyncBadge(); showToast('You are offline. Everything is saved on this phone and will upload automatically.', 'gold'); });
       if (!CLOUD_ENABLED) return;
       try {
         firebase.initializeApp(FIREBASE_CONFIG);
@@ -810,7 +864,7 @@
         if (!cloudStarted && snap.metadata.fromCache && snap.empty && navigator.onLine) { setSyncBadge(); return; }
 
         const remote = [];
-        snap.forEach(d => remote.push(d.data()));
+        snap.forEach(d => remote.push(sanitizeCandidate(Object.assign({ id: d.id }, d.data()))));
         const beforeKey = stable(appState.candidates);
         const prevList = appState.candidates.slice();
         const me = getActiveCandidate();
@@ -823,9 +877,13 @@
           remote.forEach(c => {
             cloudSnapObj[c.id] = cloneJson(c);
             const l = localById[c.id];
-            if (l && l.testHistory && l.testHistory.length) {
-              const merged = mergeAttempts(c.testHistory, l.testHistory);
-              if (merged.length > (c.testHistory || []).length) c.testHistory = merged; // keep tests saved offline
+            if (l) {
+              ['testHistory', 'drillHistory'].forEach(f => {
+                if (l[f] && l[f].length) {
+                  const merged = mergeAttempts(c[f], l[f]);
+                  if (merged.length > (c[f] || []).length) c[f] = merged; // keep records saved offline
+                }
+              });
             }
           });
           const remoteIds = new Set(remote.map(c => c.id));
@@ -854,6 +912,12 @@
                 const h = newH[newH.length - 1];
                 showToast(`📝 ${c.fullName} submitted Week ${h.week} test: ${h.score}/${h.total} (${h.percentage}%)`, 'gold');
               }
+              const oldD = (old.drillHistory || []).length;
+              const newD = c.drillHistory || [];
+              if (newD.length > oldD) {
+                const d = newD[newD.length - 1];
+                showToast(`⚡ ${c.fullName} finished Drill ${d.drill}: ${d.score}/${d.total} (${d.percentage}%)`, 'gold');
+              }
             }
           });
         }
@@ -873,6 +937,8 @@
         showToast('Online database error. Check your Firebase rules / config.', 'error');
       });
 
+      startMessageListener();
+
       cloudDb.collection('settings').doc('global').onSnapshot(doc => {
         if (!doc.exists) return;
         const d = doc.data();
@@ -884,6 +950,52 @@
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
         if (changed) softRender();
       });
+    }
+
+    let msgUnsub = null;
+    let msgFirstSnap = true;
+    function stopMessageListener() { if (msgUnsub) { try { msgUnsub(); } catch (e) {} msgUnsub = null; } }
+    function startMessageListener() {
+      stopMessageListener();
+      if (!CLOUD_ENABLED || !cloudDb || !appState.currentUser) return;
+      const u = appState.currentUser;
+      const col = cloudDb.collection('messages');
+      const q = u.role === 'admin'
+        ? col.where('at', '>', new Date(Date.now() - 90 * 86400000).toISOString())
+        : col.where('thread', 'in', [u.id, 'all']);
+      msgFirstSnap = true;
+      msgUnsub = q.onSnapshot(snap => {
+        const known = new Set(appState.messages.map(m => m.id));
+        const added = [];
+        snap.forEach(d => {
+          const m = d.data();
+          if (!m || !m.id || typeof m.text !== 'string') return;
+          msgSent.add(m.id);
+          if (known.has(m.id)) return;
+          const clean = {
+            id: String(m.id).replace(/[^A-Za-z0-9_-]/g, ''),
+            thread: String(m.thread || '').replace(/[^A-Za-z0-9_-]/g, ''),
+            from: m.from === 'admin' ? 'admin' : 'student',
+            name: String(m.name || '').slice(0, 80),
+            text: String(m.text).slice(0, 1000),
+            at: String(m.at || '')
+          };
+          appState.messages.push(clean);
+          added.push(clean);
+        });
+        if (added.length) {
+          trimMessages();
+          persistLocal();
+          if (!msgFirstSnap) {
+            const isAdmin = u.role === 'admin';
+            added.filter(m => isAdmin ? m.from === 'student' : m.from === 'admin').slice(-3).forEach(m => {
+              showToast(`💬 ${isAdmin ? escapeHtml(m.name || 'Student') : 'Principal'}: ${escapeHtml(m.text.slice(0, 70))}`, 'gold');
+            });
+          }
+          if (!refreshChatList()) softRender();
+        }
+        msgFirstSnap = false;
+      }, err => console.warn('Chat listener error', err));
     }
 
     function cloudNotReady() {
@@ -934,7 +1046,7 @@
           const isFinder = (r < 3 && c < 3) || (r < 3 && c >= cells - 3) || (r >= cells - 3 && c < 3);
           const bit = isFinder || (((Math.abs(hash + r * 17 + c * 31) >> ((r + c) % 8)) & 1) === 1);
           if (bit) {
-            rects += `<rect x="${(c * cellSize).toFixed(1)}" y="${(r * cellSize).toFixed(1)}" width="${cellSize.toFixed(1)}" height="${cellSize.toFixed(1)}" fill="#0b1120"/>`;
+            rects += `<rect x="${(c * cellSize).toFixed(1)}" y="${(r * cellSize).toFixed(1)}" width="${cellSize.toFixed(1)}" height="${cellSize.toFixed(1)}" fill="#0a4a31"/>`;
           }
         }
       }
@@ -1024,6 +1136,7 @@
     }
 
     function logoutUser() {
+      stopMessageListener();
       appState.currentUser = null;
       appState.activeView = 'auth';
       saveState();
@@ -1115,6 +1228,7 @@
         testHistory: []
       };
 
+      Object.assign(newCandidate, sanitizeCandidate(newCandidate));
       appState.candidates.push(newCandidate);
       appState.currentUser = { role: 'candidate', id: newCandidate.id };
       appState.activeView = 'candidate';
@@ -1122,6 +1236,7 @@
       uploadedAvatarBase64 = '';
       saveState();
       renderApp();
+      startMessageListener();
       showToast(`Welcome ${fullName}! Account created. Auto Roll No: ${autoRoll}`, 'success');
     }
 
@@ -1148,6 +1263,7 @@
       appState.candidateTab = 'schedule';
       saveState();
       renderApp();
+      startMessageListener();
       showToast(`Welcome back, ${found.fullName}!`, 'success');
     }
 
@@ -1161,6 +1277,7 @@
         appState.activeView = 'admin';
         saveState();
         renderApp();
+        startMessageListener();
         showToast('Welcome Principal Nadeem Muhammad Sohu! Owner Dashboard Unlocked.', 'gold');
         const pendingN = appState.candidates.filter(c => c.admissionStatus === 'Pending').length;
         if (pendingN) setTimeout(() => showToast(`🔔 ${pendingN} candidate(s) waiting for your approval.`, 'gold'), 600);
@@ -1535,7 +1652,22 @@
           const cand = appState.candidates.find(c => c.id === appState.currentUser.id);
           if (cand) {
             cand.drillAttempts = (cand.drillAttempts || 0) + 1;
+            cand.drillHistory = cand.drillHistory || [];
+            const same = cand.drillHistory.filter(h => h.drill === activeDrillNum).length;
+            cand.drillHistory.push({
+              drill: activeDrillNum,
+              date: new Date().toISOString().split('T')[0],
+              submittedAt: new Date().toISOString(),
+              attemptNo: same + 1,
+              score: drillScore,
+              correct: drillScore,
+              wrong: 30 - drillScore,
+              unanswered: 0,
+              total: 30,
+              percentage: Math.round((drillScore / 30) * 1000) / 10
+            });
             saveState();
+            showToast(`Drill ${activeDrillNum} saved: ${drillScore}/30`, 'success');
           }
           renderApp();
         }
@@ -1626,9 +1758,24 @@
                 </div>
                 <h4 class="font-bold text-white text-sm sm:text-base">Practice Drill ${n}</h4>
                 <p class="text-xs text-slate-400 mt-1">30 Questions &bull; Auto-Next on Click</p>
+                ${(() => {
+                  const hs = (cand.drillHistory || []).filter(h => h.drill === n);
+                  if (!hs.length) return '<p class="text-[11px] text-slate-500 mt-2">Not attempted yet</p>';
+                  const best = Math.max(...hs.map(h => h.score));
+                  return `<p class="text-[11px] mt-2 text-emerald-400 font-semibold">Best: ${best}/30 &bull; Attempts: ${hs.length}</p>`;
+                })()}
               </div>
             `).join('')}
           </div>
+          ${(cand.drillHistory || []).length ? `
+            <div class="bg-navydeep border border-slate-800 rounded-2xl p-4">
+              <h4 class="text-sm font-extrabold text-white mb-2"><i class="fa-solid fa-clock-rotate-left text-gold-400 mr-1.5"></i> My Drill Records</h4>
+              <div class="overflow-x-auto"><table class="w-full text-xs text-left">
+                <thead class="text-slate-500 uppercase text-[10px]"><tr><th class="p-2">Drill</th><th class="p-2">Try</th><th class="p-2">Date &amp; Time</th><th class="p-2">Score</th><th class="p-2">%</th></tr></thead>
+                <tbody>${(cand.drillHistory || []).slice().reverse().slice(0, 15).map(h => `
+                  <tr class="border-t border-slate-800"><td class="p-2 text-white font-semibold">Drill ${h.drill}</td><td class="p-2 text-slate-300">#${h.attemptNo}</td><td class="p-2 text-slate-400 whitespace-nowrap">${fmtAttemptTime(h)}</td><td class="p-2 font-bold text-white">${h.score}/${h.total}</td><td class="p-2 font-bold ${pctColor(h.percentage)}">${h.percentage}%</td></tr>`).join('')}
+                </tbody></table></div>
+            </div>` : ''}
         </div>
       `;
     }
@@ -1638,17 +1785,37 @@
     let quizSubmitted = false;
     let quizUseNegativeMarking = false;
     let lastQuizResult = null;
+    let quizIndex = 0;            // current question (0-29); 30 = review & submit screen
+    let quizAdvanceTimer = null;
 
     function resetActiveQuizState() {
       quizAnswers = {};
       quizSubmitted = false;
       lastQuizResult = null;
+      quizIndex = 0;
+      clearTimeout(quizAdvanceTimer);
+    }
+
+    function quizGoTo(i) {
+      if (quizSubmitted) return;
+      clearTimeout(quizAdvanceTimer);
+      quizIndex = Math.max(0, Math.min(30, i));
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function selectQuizOption(qIdx, optIdx) {
       if (quizSubmitted) return;
       quizAnswers[qIdx] = optIdx;
       renderApp();
+      clearTimeout(quizAdvanceTimer);
+      quizAdvanceTimer = setTimeout(() => {
+        if (!quizSubmitted && quizIndex === qIdx) {
+          quizIndex = qIdx + 1; // auto-next (30 opens the review & submit screen)
+          renderApp();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 350);
     }
 
     function toggleNegativeMarking() {
@@ -2094,6 +2261,10 @@
             <button onclick="setCandidateTab('report')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${appState.candidateTab === 'report' ? 'bg-gold-500 text-obsidian' : 'bg-navydeep text-slate-300 hover:bg-navycard'}">
               <i class="fa-solid fa-chart-line"></i> Test History &amp; Mega Report
             </button>
+            <button onclick="setCandidateTab('chat')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${appState.candidateTab === 'chat' ? 'bg-gold-500 text-obsidian' : 'bg-navydeep text-slate-300 hover:bg-navycard'}">
+              <i class="fa-solid fa-comments"></i> Chat Room
+              ${studentUnread(cand.id) && appState.candidateTab !== 'chat' ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold flex items-center justify-center">${studentUnread(cand.id)}</span>` : ''}
+            </button>
             <button onclick="setCandidateTab('courses')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${appState.candidateTab === 'courses' ? 'bg-gold-500 text-obsidian' : 'bg-navydeep text-slate-300 hover:bg-navycard'}">
               <i class="fa-solid fa-layer-group"></i> Courses &amp; Fees
             </button>
@@ -2108,6 +2279,7 @@
             ${appState.candidateTab === 'oneliner' ? renderOneLinerTab() : ''}
             ${appState.candidateTab === 'report' ? renderReportHistoryTab(cand) : ''}
             ${appState.candidateTab === 'courses' ? renderCoursesAndFeesTab(cand) : ''}
+            ${appState.candidateTab === 'chat' ? renderCandidateChatTab(cand) : ''}
           </div>
         </div>
       `;
@@ -2135,7 +2307,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-xs font-bold uppercase text-slate-400 mr-1">Select Week:</span>
               ${weekOptions.map(w => `
-                <button onclick="appState.selectedWeek = ${w}; saveState(); renderApp();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${appState.selectedWeek === w ? 'bg-gold-500 text-obsidian' : 'bg-obsidian border border-slate-700 text-slate-300 hover:border-gold-400'}">
+                <button onclick="appState.selectedWeek = ${w}; resetActiveQuizState(); saveState(); renderApp();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${appState.selectedWeek === w ? 'bg-gold-500 text-obsidian' : 'bg-obsidian border border-slate-700 text-slate-300 hover:border-gold-400'}">
                   Week ${w}
                 </button>
               `).join('')}
@@ -2386,9 +2558,11 @@
             </div>
           ` : ''}
 
-          <!-- 30 MCQs -->
-          <div class="space-y-4">
-            ${mcqs.map((m, idx) => {
+          ${!quizSubmitted ? renderQuizOneByOne(mcqs) : ''}
+
+          <!-- 30 MCQs (answer review after submit) -->
+          <div class="space-y-4 ${!quizSubmitted ? 'hidden' : ''}">
+            ${!quizSubmitted ? '' : mcqs.map((m, idx) => {
               const userChoice = quizAnswers[idx];
               return `
                 <div class="bg-navydeep border border-slate-800 rounded-2xl p-4 sm:p-5">
@@ -2422,15 +2596,65 @@
             }).join('')}
           </div>
 
-          ${!quizSubmitted ? `
-            <div class="flex justify-end pt-2">
+        </div>
+      `;
+    }
+
+    function renderQuizOneByOne(mcqs) {
+      const weekNum = appState.selectedWeek;
+      const answeredCount = Object.keys(quizAnswers).length;
+
+      // Review & submit screen
+      if (quizIndex >= 30) {
+        const unanswered = 30 - answeredCount;
+        return `
+          <div class="bg-navydeep border border-gold-500/40 rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-white">Review &amp; Submit — Week ${weekNum} Test</h3>
+              <p class="text-xs text-slate-400 mt-1">Answered <strong class="text-gold-400">${answeredCount}</strong> of 30${unanswered ? ` &bull; <span class="text-amber-300">${unanswered} unanswered — tap a grey number to answer it</span>` : ' &bull; <span class="text-emerald-400">All questions answered</span>'}</p>
+            </div>
+            <div class="grid grid-cols-6 sm:grid-cols-10 gap-2">
+              ${mcqs.map((m, i) => `
+                <button type="button" onclick="quizGoTo(${i})" class="py-2 rounded-lg text-xs font-bold border ${quizAnswers[i] !== undefined ? 'bg-emerald-950/80 border-emerald-500 text-emerald-200' : 'bg-obsidian border-slate-600 text-slate-400'}">${i + 1}</button>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap gap-3 justify-between pt-2">
+              <button onclick="quizGoTo(29)" class="px-4 py-3 rounded-xl bg-navycard border border-slate-700 text-slate-200 font-bold text-sm"><i class="fa-solid fa-arrow-left mr-1.5"></i> Back</button>
               <button onclick="submitWeeklyTest()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian font-extrabold text-sm shadow-xl transition">
                 Submit Week ${weekNum} Test &amp; Save Score <i class="fa-solid fa-check-double ml-1.5"></i>
               </button>
             </div>
-          ` : ''}
-        </div>
-      `;
+          </div>`;
+      }
+
+      const m = mcqs[quizIndex];
+      const chosen = quizAnswers[quizIndex];
+      const pct = Math.round((answeredCount / 30) * 100);
+      return `
+        <div class="space-y-4">
+          <div class="bg-navydeep border border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+              <span>Question <strong class="text-white">${quizIndex + 1}</strong> of 30</span>
+              <button type="button" onclick="quizGoTo(30)" class="text-gold-400 font-bold underline">Review &amp; Submit</button>
+            </div>
+            <div class="h-2 rounded-full bg-obsidian overflow-hidden"><div class="h-full bg-gold-500" style="width:${pct}%"></div></div>
+          </div>
+          <div class="bg-navydeep border border-gold-500/30 rounded-2xl p-5">
+            <div class="font-bold text-white text-sm sm:text-base mb-4"><span class="text-gold-400 mr-1.5">${m.num}.</span> ${m.q}</div>
+            <div class="grid grid-cols-1 gap-3">
+              ${m.opts.map((opt, oIdx) => `
+                <button type="button" onclick="selectQuizOption(${quizIndex}, ${oIdx})" class="text-left px-4 py-3 rounded-xl border text-sm transition flex items-center gap-3 ${chosen === oIdx ? 'bg-gold-500/20 border-gold-400 text-gold-200 font-semibold' : 'bg-obsidian border-slate-700 text-slate-200 hover:border-gold-400'}">
+                  <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center text-xs font-bold uppercase flex-shrink-0">${String.fromCharCode(97 + oIdx)}</span>
+                  <span>${opt}</span>
+                </button>`).join('')}
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3">Tap an option — the next question opens automatically.</p>
+          </div>
+          <div class="flex justify-between">
+            <button onclick="quizGoTo(${quizIndex - 1})" ${quizIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-navycard border border-slate-700 text-slate-200 font-bold text-xs ${quizIndex === 0 ? 'opacity-40' : ''}"><i class="fa-solid fa-arrow-left mr-1.5"></i> Previous</button>
+            <button onclick="quizGoTo(${quizIndex + 1})" class="px-4 py-2.5 rounded-xl bg-navycard border border-slate-700 text-slate-200 font-bold text-xs">Skip / Next <i class="fa-solid fa-arrow-right ml-1.5"></i></button>
+          </div>
+        </div>`;
     }
 
     function renderOneLinerTab() {
@@ -2625,6 +2849,301 @@
       showToast('Owner Unlock Code & Global Announcement updated!', 'success');
     }
 
+    // =========================================================================
+    // SAFETY HELPERS
+    // =========================================================================
+    function escapeHtml(t) {
+      return String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+    function cleanStr(v) { return typeof v === 'string' ? v.replace(/[<>"`\\]/g, '').slice(0, 300) : v; }
+    function sanitizeCandidate(c) {
+      const o = Object.assign({}, c);
+      ['fullName', 'fatherName', 'caste', 'cnic', 'rollNumber', 'selectedCourse', 'feeNotice', 'admissionStatus', 'registeredAt', 'weekStartDate'].forEach(k => {
+        if (typeof o[k] === 'string') o[k] = cleanStr(o[k]);
+      });
+      o.id = String(o.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+      o.mobile = String(o.mobile || '').replace(/[^0-9+\- ]/g, '');
+      if (typeof o.avatar === 'string' && o.avatar && !/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(o.avatar)) o.avatar = '';
+      return o;
+    }
+    function persistLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} }
+
+    // =========================================================================
+    // CHAT ROOM (works offline — messages upload automatically when internet returns)
+    // =========================================================================
+    const byAt = (a, b) => String(a.at || '').localeCompare(String(b.at || ''));
+    function newMsgId() { return 'm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7); }
+    function fmtChatTime(iso) {
+      try { return new Date(iso).toLocaleString([], { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+    }
+    function trimMessages() {
+      if (appState.messages.length > 400) { appState.messages.sort(byAt); appState.messages = appState.messages.slice(-400); }
+    }
+    function studentThreadMessages(id) { return appState.messages.filter(m => m.thread === id || m.thread === 'all').sort(byAt); }
+    function adminThreadMessages(t) { return t ? appState.messages.filter(m => m.thread === t).sort(byAt) : []; }
+
+    function markChatSeen(key, list) {
+      appState.chatSeen = appState.chatSeen || {};
+      const latest = list.length ? list[list.length - 1].at : '';
+      const now = new Date().toISOString();
+      appState.chatSeen[key] = latest > now ? latest : now;
+      persistLocal();
+    }
+    function studentUnread(id) {
+      const seen = (appState.chatSeen || {})[id] || '';
+      return appState.messages.filter(m => m.from === 'admin' && (m.thread === id || m.thread === 'all') && m.at > seen).length;
+    }
+    function adminUnread(id) {
+      const seen = (appState.chatSeen || {})['admin:' + id] || '';
+      return appState.messages.filter(m => m.from === 'student' && m.thread === id && m.at > seen).length;
+    }
+    function adminUnreadTotal() { return appState.candidates.reduce((n, c) => n + adminUnread(c.id), 0); }
+
+    function sendChat(thread, from, name, text) {
+      text = String(text || '').trim().slice(0, 1000);
+      if (!text) return false;
+      appState.messages.push({ id: newMsgId(), thread, from, name, text, at: new Date().toISOString() });
+      trimMessages();
+      saveState();
+      return true;
+    }
+
+    function chatBubbleHtml(m, role) {
+      const mine = (role === 'admin' && m.from === 'admin') || (role === 'student' && m.from === 'student');
+      const label = m.thread === 'all' ? '📢 Announcement from Principal' : (m.from === 'admin' ? 'Principal Nadeem' : escapeHtml(m.name || 'Student'));
+      return `
+        <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3.5 py-2 text-sm shadow ${mine ? 'bg-gold-500 text-obsidian rounded-br-md' : 'bg-obsidian text-white border border-slate-700 rounded-bl-md'}">
+            <div class="text-[10px] font-bold opacity-75 mb-0.5">${label}</div>
+            <div class="whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>
+            <div class="text-[10px] opacity-60 mt-1 text-right">${fmtChatTime(m.at)}</div>
+          </div>
+        </div>`;
+    }
+    function chatListInner(msgs, role) {
+      if (!msgs.length) return '<div class="text-center text-xs text-slate-400 py-10">No messages yet. Type below to start the conversation.</div>';
+      return msgs.map(m => chatBubbleHtml(m, role)).join('');
+    }
+
+    function refreshChatList() {
+      const el = document.getElementById('chat-list');
+      if (!el || !appState.currentUser) return false;
+      if (appState.currentUser.role === 'admin') {
+        const t = appState.adminChatThread;
+        const msgs = adminThreadMessages(t);
+        el.innerHTML = chatListInner(msgs, 'admin');
+        if (t && t !== 'all') markChatSeen('admin:' + t, msgs);
+      } else {
+        const msgs = studentThreadMessages(appState.currentUser.id);
+        el.innerHTML = chatListInner(msgs, 'student');
+        markChatSeen(appState.currentUser.id, msgs);
+      }
+      el.scrollTop = el.scrollHeight;
+      return true;
+    }
+    function scrollChatBottom() { const el = document.getElementById('chat-list'); if (el) el.scrollTop = el.scrollHeight; }
+
+    function studentChatSend(e) {
+      e.preventDefault();
+      const cand = getActiveCandidate();
+      if (!cand) return;
+      const inp = document.getElementById('chat-input');
+      if (sendChat(cand.id, 'student', cand.fullName, inp.value)) { inp.value = ''; refreshChatList(); }
+      inp.focus();
+    }
+    function adminChatSend(e) {
+      e.preventDefault();
+      const t = appState.adminChatThread;
+      if (!t) { showToast('Select a student (or "All Students") first.', 'error'); return; }
+      const inp = document.getElementById('admin-chat-input');
+      if (sendChat(t, 'admin', 'Principal Nadeem', inp.value)) { inp.value = ''; refreshChatList(); }
+      inp.focus();
+    }
+    function adminOpenThread(id) {
+      appState.adminChatThread = id;
+      appState.adminTab = 'chat';
+      if (id !== 'all') markChatSeen('admin:' + id, adminThreadMessages(id));
+      saveState();
+      renderApp();
+    }
+    function adminSetTab(t) { appState.adminTab = t; saveState(); renderApp(); window.scrollTo({ top: 0 }); }
+
+    // Real SMS: opens the phone's own messaging app with the number(s) and text filled in
+    function adminSMS(target) {
+      const inp = document.getElementById('admin-chat-input');
+      const text = (inp && inp.value || '').trim();
+      let nums;
+      if (target === 'all') {
+        nums = appState.candidates.filter(c => c.admissionStatus !== 'Disqualified').map(c => c.mobile);
+      } else {
+        const c = appState.candidates.find(x => x.id === target);
+        nums = c ? [c.mobile] : [];
+      }
+      nums = nums.filter(Boolean);
+      if (!nums.length) { showToast('No mobile number available.', 'error'); return; }
+      window.location.href = 'sms:' + nums.join(',') + '?&body=' + encodeURIComponent(text);
+    }
+
+    function renderCandidateChatTab(cand) {
+      const msgs = studentThreadMessages(cand.id);
+      markChatSeen(cand.id, msgs);
+      return `
+        <div class="space-y-4">
+          <div class="bg-navydeep border border-gold-500/35 rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded bg-gold-500/20 text-gold-300 text-[11px] font-bold uppercase">Chat Room</span>
+              <h3 class="text-lg font-extrabold text-white mt-1">Message Principal Nadeem Muhammad Sohu</h3>
+              <p class="text-xs text-slate-400">Works offline too — your message is sent automatically when internet returns.</p>
+            </div>
+            <div class="flex gap-2">
+              <a href="tel:03413113193" class="px-3.5 py-2 rounded-xl bg-obsidian border border-slate-700 text-white text-xs font-bold"><i class="fa-solid fa-phone mr-1 text-gold-400"></i>Call</a>
+              <a href="https://wa.me/923413113193" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</a>
+            </div>
+          </div>
+          <div class="bg-navydeep border border-slate-800 rounded-2xl p-3 sm:p-4">
+            <div id="chat-list" class="chat-scroll space-y-2.5 overflow-y-auto pr-1" style="max-height:52vh;min-height:220px">${chatListInner(msgs, 'student')}</div>
+            <form onsubmit="studentChatSend(event)" class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
+              <input id="chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type your message to the Principal..." class="flex-1 px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
+              <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian font-extrabold text-sm"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+          </div>
+        </div>`;
+    }
+
+    function renderAdminChat() {
+      const t = appState.adminChatThread;
+      const lastOf = id => adminThreadMessages(id).slice(-1)[0];
+      const cands = appState.candidates.slice().sort((a, b) => String((lastOf(b) || {}).at || '').localeCompare(String((lastOf(a) || {}).at || '')));
+      const cur = t && t !== 'all' ? cands.find(c => c.id === t) : null;
+      const allLast = adminThreadMessages('all').slice(-1)[0];
+
+      const item = (id, title, sub, badge, active) => `
+        <button type="button" onclick="adminOpenThread('${id}')" class="w-full text-left px-3 py-2.5 rounded-xl border flex items-center justify-between gap-2 ${active ? 'bg-gold-500/20 border-gold-400' : 'bg-obsidian border-slate-700 hover:border-gold-400'}">
+          <span class="min-w-0"><span class="block text-sm font-bold text-white truncate">${title}</span><span class="block text-[11px] text-slate-400 truncate">${sub}</span></span>
+          ${badge ? `<span class="min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold flex items-center justify-center">${badge}</span>` : ''}
+        </button>`;
+
+      const list = item('all', '📢 All Students (Announcement)', allLast ? escapeHtml(allLast.text) : 'Send one message to everyone', 0, t === 'all')
+        + cands.map(c => {
+          const l = lastOf(c.id);
+          return item(c.id, c.fullName, l ? escapeHtml(l.text) : c.mobile, adminUnread(c.id), t === c.id);
+        }).join('');
+
+      let panel;
+      if (!t) {
+        panel = `<div class="text-center text-sm text-slate-400 py-16">Select a student from the list to open the chat.</div>`;
+      } else {
+        const title = t === 'all' ? '📢 Announcement to all students' : (cur ? cur.fullName : 'Student');
+        const sub = t === 'all' ? 'Appears in every student\'s Chat Room' : (cur ? cur.mobile : '');
+        const tools = t === 'all'
+          ? `<button type="button" onclick="adminSMS('all')" class="px-3 py-2 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-300 text-xs font-bold"><i class="fa-solid fa-message mr-1"></i>Group SMS</button>`
+          : (cur ? `
+              <button type="button" onclick="adminSMS('${cur.id}')" class="px-3 py-2 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-300 text-xs font-bold"><i class="fa-solid fa-message mr-1"></i>Send SMS</button>
+              <a href="https://wa.me/92${cur.mobile.replace(/^0/, '')}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</a>
+              <a href="tel:${cur.mobile}" class="px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white text-xs font-bold"><i class="fa-solid fa-phone mr-1"></i>Call</a>` : '');
+        const msgs = adminThreadMessages(t);
+        panel = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-800">
+            <div><div class="font-extrabold text-white">${title}</div><div class="text-xs text-slate-400">${sub}</div></div>
+            <div class="flex flex-wrap gap-2">${tools}</div>
+          </div>
+          <div id="chat-list" class="chat-scroll space-y-2.5 overflow-y-auto pr-1" style="max-height:48vh;min-height:220px">${chatListInner(msgs, 'admin')}</div>
+          <form onsubmit="adminChatSend(event)" class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
+            <input id="admin-chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type message... (Send = Chat Room, SMS button = phone SMS)" class="flex-1 px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
+            <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian font-extrabold text-sm"><i class="fa-solid fa-paper-plane"></i></button>
+          </form>
+          <p class="text-[11px] text-slate-500 mt-2">Tip: the <strong>SMS</strong> button opens your phone's own SMS app with the number and your typed text, so it goes as a normal SMS.</p>`;
+      }
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 bg-navydeep border border-slate-800 rounded-2xl p-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-gold-400 px-1 pb-2">Conversations</div>
+            <div class="space-y-2 overflow-y-auto" style="max-height:60vh">${list}</div>
+          </div>
+          <div class="lg:col-span-8 bg-navydeep border border-slate-800 rounded-2xl p-4">${panel}</div>
+        </div>`;
+    }
+
+    // ---------- Admin extras ----------
+    function renderAdminNav() {
+      const unread = adminUnreadTotal();
+      const tabs = [['overview', 'fa-gauge-high', 'Overview', 0], ['students', 'fa-users', 'Students', 0], ['chat', 'fa-comments', 'Chat Room', unread], ['settings', 'fa-gear', 'Settings', 0]];
+      return `
+        <div class="flex flex-wrap gap-2">
+          ${tabs.map(([id, icon, label, badge]) => `
+            <button onclick="adminSetTab('${id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 ${(appState.adminTab || 'overview') === id ? 'bg-gold-500 text-obsidian shadow-lg' : 'bg-navydeep text-slate-200 border border-slate-700 hover:border-gold-400'}">
+              <i class="fa-solid ${icon}"></i> ${label}
+              ${badge ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-extrabold flex items-center justify-center">${badge}</span>` : ''}
+            </button>`).join('')}
+        </div>`;
+    }
+
+    function renderAdminLeaderboard() {
+      const rows = appState.candidates.map(c => {
+        const all = [...(c.testHistory || []), ...(c.drillHistory || [])];
+        if (!all.length) return null;
+        const avg = Math.round(all.reduce((x, h) => x + (h.percentage || 0), 0) / all.length * 10) / 10;
+        return { c, avg, best: Math.max(...all.map(h => h.percentage || 0)), n: all.length };
+      }).filter(Boolean).sort((a, b) => b.avg - a.avg).slice(0, 5);
+      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+      return `
+        <div class="bg-navydeep border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2 mb-3"><i class="fa-solid fa-trophy text-gold-400"></i> Top Performers (Average %)</h3>
+          ${rows.length ? `<div class="space-y-2">${rows.map((r, i) => `
+            <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-obsidian border border-slate-800">
+              <div class="flex items-center gap-3 min-w-0"><span class="text-lg">${medals[i]}</span><div class="min-w-0"><div class="font-bold text-white text-sm truncate">${r.c.fullName}</div><div class="text-[11px] text-slate-400">${r.n} attempts · Best ${r.best}%</div></div></div>
+              <div class="font-extrabold ${pctColor(r.avg)}">${r.avg}%</div>
+            </div>`).join('')}</div>` : '<div class="text-sm text-slate-400 py-4 text-center">No scores yet.</div>'}
+        </div>`;
+    }
+
+    function renderAdminPwReset(c) {
+      return `
+        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">
+          <input id="pw-reset-${c.id}" type="text" placeholder="New password for ${c.fullName}" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white text-xs" />
+          <button onclick="adminResetPassword('${c.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-key mr-1 text-gold-400"></i>Reset Password</button>
+        </div>`;
+    }
+    async function adminResetPassword(candId) {
+      const c = appState.candidates.find(x => x.id === candId);
+      const inp = document.getElementById('pw-reset-' + candId);
+      if (!c || !inp) return;
+      const v = inp.value.trim();
+      if (v.length < 3) { showToast('Enter a new password (at least 3 characters).', 'error'); return; }
+      c.passHash = await hashPassword(v);
+      delete c.password;
+      saveState();
+      renderApp();
+      showToast(`Password reset for ${c.fullName}. Tell the student the new password.`, 'success');
+    }
+    function adminFilterStudents(v) {
+      v = String(v || '').trim().toLowerCase();
+      document.querySelectorAll('.cand-card').forEach(el => { el.classList.toggle('hidden', !!v && !(el.dataset.search || '').includes(v)); });
+    }
+
+    function downloadFile(name, mime, content) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 800);
+    }
+    function exportRecordsCSV() {
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = [['Candidate', 'Roll No', 'Mobile', 'Type', 'Week/Drill', 'Attempt', 'Date & Time', 'Score', 'Total', 'Percent', 'Correct', 'Wrong', 'Skipped']];
+      allAttempts().reverse().forEach(({ c, h, type }) => {
+        rows.push([c.fullName, c.rollNumber, c.mobile, type === 'drill' ? 'Drill' : 'Weekly Test', type === 'drill' ? h.drill : h.week, h.attemptNo, fmtAttemptTime(h), h.score, h.total, h.percentage, h.correct ?? '', h.wrong ?? '', h.unanswered ?? '']);
+      });
+      downloadFile('jojo-nthp-records-' + new Date().toISOString().split('T')[0] + '.csv', 'text/csv;charset=utf-8', '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'));
+      showToast('Records file downloaded (open it in Excel / Sheets).', 'success');
+    }
+    function exportBackupJSON() {
+      const data = { exportedAt: new Date().toISOString(), candidates: appState.candidates.map(c => { const o = Object.assign({}, c); delete o.avatar; delete o.passHash; delete o.password; return o; }), messages: appState.messages };
+      downloadFile('jojo-nthp-backup-' + new Date().toISOString().split('T')[0] + '.json', 'application/json', JSON.stringify(data, null, 2));
+      showToast('Backup downloaded.', 'success');
+    }
+
     const adminOpenTests = new Set();
     function adminDetailToggle(id, open) { if (open) adminOpenTests.add(id); else adminOpenTests.delete(id); }
 
@@ -2637,20 +3156,28 @@
 
     function allAttempts() {
       const out = [];
-      appState.candidates.forEach(c => (c.testHistory || []).forEach(h => out.push({ c, h })));
+      appState.candidates.forEach(c => {
+        (c.testHistory || []).forEach(h => out.push({ c, h, type: 'test' }));
+        (c.drillHistory || []).forEach(h => out.push({ c, h, type: 'drill' }));
+      });
       out.sort((a, b) => String(b.h.submittedAt || b.h.date || '').localeCompare(String(a.h.submittedAt || a.h.date || '')));
       return out;
     }
 
     function pctColor(p) { return p >= 80 ? 'text-emerald-400' : p >= 50 ? 'text-amber-300' : 'text-rose-400'; }
 
+    function attemptLabel(type, h) { return type === 'drill' ? `Drill ${h.drill}` : `Weekly Test W${h.week}`; }
+
     function renderAdminCandidateTests(c) {
-      const hist = c.testHistory || [];
+      const hist = [
+        ...(c.testHistory || []).map(h => ({ ...h, _type: 'test' })),
+        ...(c.drillHistory || []).map(h => ({ ...h, _type: 'drill' }))
+      ].sort((a, b) => String(a.submittedAt || a.date || '').localeCompare(String(b.submittedAt || b.date || '')));
       const best = hist.length ? Math.max(...hist.map(h => h.percentage || 0)) : 0;
       const avg = hist.length ? Math.round(hist.reduce((s, h) => s + (h.percentage || 0), 0) / hist.length * 10) / 10 : 0;
       const rows = hist.length ? hist.slice().reverse().map(h => `
         <tr class="border-t border-slate-800">
-          <td class="p-2.5 text-white font-semibold">Week ${h.week}</td>
+          <td class="p-2.5 text-white font-semibold whitespace-nowrap">${attemptLabel(h._type, h)}</td>
           <td class="p-2.5 text-slate-300">#${h.attemptNo}</td>
           <td class="p-2.5 text-slate-400 whitespace-nowrap">${fmtAttemptTime(h)}</td>
           <td class="p-2.5 font-bold text-white">${h.score}/${h.total}</td>
@@ -2662,12 +3189,12 @@
       return `
         <details class="pt-3 border-t border-slate-800/80" ${adminOpenTests.has(c.id) ? 'open' : ''} ontoggle="adminDetailToggle('${c.id}', this.open)">
           <summary class="cursor-pointer text-xs font-bold text-gold-400 select-none">
-            <i class="fa-solid fa-chart-line mr-1"></i> Test Records — ${hist.length} attempt(s) · Best ${best}% · Average ${avg}%
+            <i class="fa-solid fa-chart-line mr-1"></i> Test &amp; Drill Records — ${hist.length} attempt(s) · Best ${best}% · Average ${avg}%
           </summary>
           <div class="overflow-x-auto mt-3">
             <table class="w-full text-xs text-left">
               <thead class="text-slate-500 uppercase text-[10px]">
-                <tr><th class="p-2.5">Week</th><th class="p-2.5">Try</th><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Score</th><th class="p-2.5">%</th><th class="p-2.5">Right</th><th class="p-2.5">Wrong</th><th class="p-2.5">Skipped</th></tr>
+                <tr><th class="p-2.5">Type</th><th class="p-2.5">Try</th><th class="p-2.5">Date &amp; Time</th><th class="p-2.5">Score</th><th class="p-2.5">%</th><th class="p-2.5">Right</th><th class="p-2.5">Wrong</th><th class="p-2.5">Skipped</th></tr>
               </thead>
               <tbody>${rows}</tbody>
             </table>
@@ -2677,11 +3204,11 @@
 
     function renderAdminRecentAttempts() {
       const list = allAttempts().slice(0, 30);
-      const rows = list.length ? list.map(({ c, h }) => `
+      const rows = list.length ? list.map(({ c, h, type }) => `
         <tr class="border-t border-slate-800">
           <td class="p-2.5 text-white font-semibold whitespace-nowrap">${c.fullName}</td>
           <td class="p-2.5 text-gold-400 font-mono">${c.rollNumber || ''}</td>
-          <td class="p-2.5 text-slate-300">Week ${h.week} · #${h.attemptNo}</td>
+          <td class="p-2.5 text-slate-300 whitespace-nowrap">${attemptLabel(type, h)} · #${h.attemptNo}</td>
           <td class="p-2.5 text-slate-400 whitespace-nowrap">${fmtAttemptTime(h)}</td>
           <td class="p-2.5 font-bold text-white">${h.score}/${h.total}</td>
           <td class="p-2.5 font-bold ${pctColor(h.percentage)}">${h.percentage}%</td>
@@ -2689,7 +3216,7 @@
       return `
         <div class="bg-navydeep border border-slate-800 rounded-2xl p-5">
           <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2 mb-3">
-            <i class="fa-solid fa-clipboard-list text-gold-400"></i> Recent Test Attempts (All Candidates)
+            <i class="fa-solid fa-clipboard-list text-gold-400"></i> Recent Tests &amp; Drills (All Candidates)
           </h3>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
@@ -2707,6 +3234,7 @@
       const approvedCands = appState.candidates.filter(c => c.admissionStatus === 'Approved').length;
       const pendingCands = appState.candidates.filter(c => c.admissionStatus === 'Pending').length;
       const pdfRequests = appState.candidates.filter(c => c.pdfDownloadRequested && !c.pdfApproved).length;
+      const adminTab = appState.adminTab || 'overview';
 
       return `
         <div class="space-y-6">
@@ -2726,6 +3254,9 @@
             </div>
           </div>
 
+          ${renderAdminNav()}
+
+          ${adminTab === 'overview' ? `
           <!-- Stats Row -->
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div class="bg-navydeep border border-slate-800 rounded-2xl p-4">
@@ -2745,40 +3276,28 @@
               <div class="text-2xl font-extrabold text-sky-400 mt-1">${pdfRequests}</div>
             </div>
             <div class="bg-navydeep border border-slate-800 rounded-2xl p-4">
-              <div class="text-xs text-slate-400">Total Test Attempts</div>
+              <div class="text-xs text-slate-400">Total Tests &amp; Drills</div>
               <div class="text-2xl font-extrabold text-gold-400 mt-1">${allAttempts().length}</div>
             </div>
           </div>
 
-          <!-- Global Unlock Code & Broadcast Notice Settings -->
-          <form onsubmit="adminUpdateGlobalSettings(event)" class="bg-navydeep border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            <div class="md:col-span-3">
-              <label class="block text-xs font-bold text-gold-400 mb-1.5">Owner Class Unlock Code</label>
-              <input id="admin-unlock-code" type="text" value="${appState.globalUnlockCode}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white font-mono text-sm" />
-            </div>
-            <div class="md:col-span-6">
-              <label class="block text-xs font-bold text-slate-300 mb-1.5">Default Fee &amp; Center Notice (All Candidates)</label>
-              <input id="admin-broadcast-msg" type="text" value="${appState.broadcastNotice}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-xs sm:text-sm" />
-            </div>
-            <div class="md:col-span-3">
-              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs sm:text-sm transition">
-                Save Dashboard Settings
-              </button>
-            </div>
-          </form>
 
           ${renderAdminRecentAttempts()}
+          ${renderAdminLeaderboard()}
+          ` : ''}
 
+          ${adminTab === 'students' ? `
           <!-- Candidate Management Cards / Table -->
           <div class="space-y-4">
             <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
               <i class="fa-solid fa-users-gear text-gold-400"></i> Registered Candidates &amp; Admission Controls (${totalCands})
             </h3>
+            <input type="search" oninput="adminFilterStudents(this.value)" placeholder="Search student by name, mobile or roll number..." class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
 
             ${appState.candidates.map(c => {
               const latestScore = c.testHistory.length ? `${c.testHistory[c.testHistory.length - 1].score}/30 (${c.testHistory[c.testHistory.length - 1].percentage}%)` : 'No attempts';
               return `
-                <div class="bg-navydeep border ${c.admissionStatus === 'Disqualified' ? 'border-rose-600/50' : 'border-slate-800'} rounded-2xl p-5 space-y-4">
+                <div data-search="${(c.fullName + ' ' + c.mobile + ' ' + (c.rollNumber || '')).toLowerCase()}" class="cand-card bg-navydeep border ${c.admissionStatus === 'Disqualified' ? 'border-rose-600/50' : 'border-slate-800'} rounded-2xl p-5 space-y-4">
                   <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <!-- Candidate Info & Saved Contact -->
                     <div class="space-y-1">
@@ -2815,6 +3334,12 @@
                       <button onclick="adminToggleAdmission('${c.id}', 'Disqualified')" class="px-3.5 py-2 rounded-xl bg-rose-950 hover:bg-rose-800 border border-rose-600/60 text-rose-200 font-bold text-xs transition flex items-center gap-1.5">
                         <i class="fa-solid fa-user-slash"></i> Disqualify
                       </button>
+                      <button onclick="adminOpenThread('${c.id}')" class="px-3.5 py-2 rounded-xl bg-sky-900/70 border border-sky-500/50 text-sky-100 font-bold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-comments"></i> Chat
+                      </button>
+                      <a href="sms:${c.mobile}" class="px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-300 font-bold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-message"></i> SMS
+                      </a>
                     </div>
                   </div>
 
@@ -2833,11 +3358,45 @@
                       </button>
                     </div>
                   </div>
+                  ${renderAdminPwReset(c)}
                   ${renderAdminCandidateTests(c)}
                 </div>
               `;
             }).join('')}
           </div>
+          ` : ''}
+
+          ${adminTab === 'chat' ? renderAdminChat() : ''}
+
+          ${adminTab === 'settings' ? `
+          <!-- Global Unlock Code & Broadcast Notice Settings -->
+          <form onsubmit="adminUpdateGlobalSettings(event)" class="bg-navydeep border border-slate-800 rounded-2xl p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-3">
+              <label class="block text-xs font-bold text-gold-400 mb-1.5">Owner Class Unlock Code</label>
+              <input id="admin-unlock-code" type="text" value="${appState.globalUnlockCode}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white font-mono text-sm" />
+            </div>
+            <div class="md:col-span-6">
+              <label class="block text-xs font-bold text-slate-300 mb-1.5">Default Fee &amp; Center Notice (All Candidates)</label>
+              <input id="admin-broadcast-msg" type="text" value="${appState.broadcastNotice}" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-xs sm:text-sm" />
+            </div>
+            <div class="md:col-span-3">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian font-extrabold text-xs sm:text-sm transition">
+                Save Dashboard Settings
+              </button>
+            </div>
+          </form>
+
+
+          <div class="bg-navydeep border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-toolbox text-gold-400"></i> Records &amp; Backup</h3>
+            <p class="text-xs text-slate-400">Download all test &amp; drill records for Excel / Google Sheets, or keep a backup copy of everything.</p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportRecordsCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm"><i class="fa-solid fa-file-csv mr-1.5"></i>Download Records (CSV)</button>
+              <button onclick="exportBackupJSON()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm"><i class="fa-solid fa-database mr-1.5"></i>Backup (JSON)</button>
+            </div>
+          </div>
+
+          ` : ''}
         </div>
       `;
     }
@@ -2853,6 +3412,7 @@
       } else {
         root.innerHTML = renderAuthView();
       }
+      scrollChatBottom();
     }
 
     // Boot Application
