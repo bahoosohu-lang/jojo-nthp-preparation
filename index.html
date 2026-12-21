@@ -713,6 +713,16 @@
     let serverSynced = false;      // first real server data received
     let serverTimedOut = false;
     let syncPending = false;       // local changes waiting to upload
+    let pendingOps = 0;
+    function trackWrite(p) {
+      pendingOps++; syncPending = true; setSyncBadge();
+      p.catch(err => console.warn('save failed', err));
+      cloudDb.waitForPendingWrites().then(() => {
+        pendingOps = Math.max(0, pendingOps - 1);
+        syncPending = pendingOps > 0;
+        setSyncBadge();
+      }).catch(() => { pendingOps = Math.max(0, pendingOps - 1); });
+    }
     const cloudSnapObj = {};       // candidate id -> last known cloud copy
     const msgSent = new Set();     // chat messages already uploaded
     let cloudSettingsSnap = '';
@@ -792,7 +802,7 @@
           if (!prev) {
             if (!serverSynced && c.id === 'cand-101') continue; // never push the demo seed before knowing the server copy
             cloudSnapObj[c.id] = clean;
-            ref.set(clean).catch(err => console.warn('save failed', err));
+            trackWrite(ref.set(clean));
           } else {
             const changed = {};
             let any = false;
@@ -801,7 +811,7 @@
             });
             if (any) {
               cloudSnapObj[c.id] = clean;
-              ref.set(changed, { merge: true }).catch(err => console.warn('save failed', err));
+              trackWrite(ref.set(changed, { merge: true }));
             }
           }
         }
@@ -809,17 +819,15 @@
         for (const m of appState.messages) {
           if (!msgSent.has(m.id) && m.at > msgCut) {
             msgSent.add(m.id);
-            cloudDb.collection('messages').doc(m.id).set(m).catch(err => console.warn('message save failed', err));
+            trackWrite(cloudDb.collection('messages').doc(m.id).set(m));
           }
         }
         const settings = { globalUnlockCode: appState.globalUnlockCode, broadcastNotice: appState.broadcastNotice };
         const sk = stable(settings);
         if (sk !== cloudSettingsSnap) {
           cloudSettingsSnap = sk;
-          cloudDb.collection('settings').doc('global').set(settings).catch(err => console.warn('save failed', err));
+          trackWrite(cloudDb.collection('settings').doc('global').set(settings));
         }
-        syncPending = true;
-        setSyncBadge();
       } catch (e) {
         console.warn('Cloud save error', e);
       }
@@ -860,7 +868,6 @@
     function startCloudListeners() {
       cloudDb.collection('candidates').onSnapshot({ includeMetadataChanges: true }, snap => {
         const fromServer = !snap.metadata.fromCache;
-        syncPending = snap.metadata.hasPendingWrites;
         if (!cloudStarted && snap.metadata.fromCache && snap.empty && navigator.onLine) { setSyncBadge(); return; }
 
         const remote = [];
@@ -3003,8 +3010,8 @@
           <div class="bg-navydeep border border-slate-800 rounded-2xl p-3 sm:p-4">
             <div id="chat-list" class="chat-scroll space-y-2.5 overflow-y-auto pr-1" style="max-height:52vh;min-height:220px">${chatListInner(msgs, 'student')}</div>
             <form onsubmit="studentChatSend(event)" class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
-              <input id="chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type your message to the Principal..." class="flex-1 px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
-              <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian font-extrabold text-sm"><i class="fa-solid fa-paper-plane"></i></button>
+              <input id="chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type your message..." class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
+              <button type="submit" class="flex-shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian font-extrabold text-sm"><i class="fa-solid fa-paper-plane"></i></button>
             </form>
           </div>
         </div>`;
@@ -3049,8 +3056,8 @@
           </div>
           <div id="chat-list" class="chat-scroll space-y-2.5 overflow-y-auto pr-1" style="max-height:48vh;min-height:220px">${chatListInner(msgs, 'admin')}</div>
           <form onsubmit="adminChatSend(event)" class="flex gap-2 mt-3 pt-3 border-t border-slate-800">
-            <input id="admin-chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type message... (Send = Chat Room, SMS button = phone SMS)" class="flex-1 px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
-            <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian font-extrabold text-sm"><i class="fa-solid fa-paper-plane"></i></button>
+            <input id="admin-chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type a message..." class="flex-1 min-w-0 px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
+            <button type="submit" class="flex-shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian font-extrabold text-sm"><i class="fa-solid fa-paper-plane"></i></button>
           </form>
           <p class="text-[11px] text-slate-500 mt-2">Tip: the <strong>SMS</strong> button opens your phone's own SMS app with the number and your typed text, so it goes as a normal SMS.</p>`;
       }
