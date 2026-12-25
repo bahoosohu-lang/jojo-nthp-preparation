@@ -157,16 +157,40 @@
     @media print {
       body * { visibility: hidden !important; }
       #print-area, #print-area * { visibility: visible !important; }
+      /* #document-modal has backdrop-blur (a CSS filter), which creates a new
+         containing block for any position:fixed descendant. That trapped the
+         printable content inside the modal's own scrollable, limited-height
+         box, so the printer kept re-stamping the same visible chunk on every
+         page instead of flowing through all 30 questions. Neutralising the
+         modal for print removes that trap. */
+      #document-modal {
+        position: static !important;
+        inset: auto !important;
+        overflow: visible !important;
+        height: auto !important;
+        max-height: none !important;
+        background: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #document-modal > div {
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: none !important;
+      }
       #print-area {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
+        position: static !important;
         width: 100% !important;
         background: #ffffff !important;
         color: #000000 !important;
         padding: 12px !important;
         margin: 0 !important;
-        z-index: 999999 !important;
       }
       .no-print { display: none !important; }
     }
@@ -604,7 +628,123 @@
       { q: 'If a is odd and b is even, which expression MUST be odd?', opts: ['2a + b', 'a + b', 'ab', 'a²b'], ans: 1 },
       { q: 'How many different 4-student committees can be chosen from 12 students?', opts: ['236', '495', '1980', '11880'], ans: 1 },
       { q: 'Which fraction is the largest?', opts: ['7/8', '8/9', '9/10', '10/11'], ans: 3 },
-      { q: 'The determinant of a square matrix is zero if:', opts: ['Two rows have same element count', 'Two rows are identical', 'Any row equals 1', 'A column has negative signs'], ans: 1 }
+      { q: 'The determinant of a square matrix is zero if:', opts: ['Two rows have same element count', 'Two rows are identical', 'Any row equals 1', 'A column has negative signs'], ans: 1 },
+
+      { q: 'Fill in the blank: "She is good ___ mathematics."', opts: ['in', 'at', 'on', 'for'], ans: 1 },
+      { q: 'Fill in the blank: "He was accused ___ theft."', opts: ['of', 'for', 'with', 'on'], ans: 0 },
+      { q: 'Fill in the blank: "They arrived ___ the airport at noon."', opts: ['in', 'at', 'to', 'on'], ans: 1 },
+      { q: 'Fill in the blank: "I am fond ___ reading novels."', opts: ['in', 'of', 'at', 'for'], ans: 1 },
+      { q: 'Fill in the blank: "The train arrived ___ time."', opts: ['in', 'on', 'at', 'by'], ans: 1 },
+      { q: 'Fill in the blank: "He is married ___ a doctor."', opts: ['with', 'to', 'for', 'by'], ans: 1 },
+      { q: 'Fill in the blank: "She apologised ___ being late."', opts: ['for', 'of', 'about', 'at'], ans: 0 },
+      { q: 'Fill in the blank: "Divide the sweets ___ the children."', opts: ['between', 'among', 'with', 'to'], ans: 1 },
+      { q: 'Fill in the blank: "He differs ___ his brother in opinion."', opts: ['with', 'from', 'to', 'of'], ans: 1 },
+      { q: 'Fill in the blank: "This book consists ___ ten chapters."', opts: ['of', 'in', 'with', 'from'], ans: 0 },
+      { q: 'Fill in the blank: "She is capable ___ solving this problem."', opts: ['of', 'in', 'for', 'to'], ans: 0 },
+      { q: 'Fill in the blank: "He was absent ___ school yesterday."', opts: ['in', 'from', 'at', 'of'], ans: 1 },
+      { q: 'Fill in the blank: "I congratulate you ___ your success."', opts: ['for', 'on', 'about', 'with'], ans: 1 },
+      { q: 'Fill in the blank: "The cat jumped ___ the wall."', opts: ['over', 'in', 'at', 'on'], ans: 0 },
+      { q: 'Fill in the blank: "He succeeded ___ passing the exam."', opts: ['in', 'at', 'on', 'for'], ans: 0 },
+      { q: 'Choose the correct form: "She ___ to school every day."', opts: ['go', 'goes', 'going', 'gone'], ans: 1 },
+      { q: 'Choose the correct form: "They ___ dinner when I arrived."', opts: ['have', 'had', 'were having', 'has'], ans: 2 },
+      { q: 'Choose the correct form: "By next year, he ___ his degree."', opts: ['will complete', 'will have completed', 'completes', 'completed'], ans: 1 },
+      { q: 'Choose the correct form: "I ___ this movie twice already."', opts: ['see', 'saw', 'have seen', 'seeing'], ans: 2 },
+      { q: 'Choose the correct form: "She ___ in London since 2015."', opts: ['lives', 'lived', 'has lived', 'is living'], ans: 2 },
+      { q: 'Choose the correct form: "While I ___ , the phone rang."', opts: ['cook', 'was cooking', 'cooked', 'have cooked'], ans: 1 },
+      { q: 'Choose the correct form: "He ___ tennis every weekend."', opts: ['play', 'plays', 'playing', 'played'], ans: 1 },
+      { q: 'Choose the correct form: "We ___ for three hours when the bus finally came."', opts: ['wait', 'were waiting', 'had been waiting', 'waited'], ans: 2 },
+      { q: 'Choose the correct form: "The sun ___ in the east."', opts: ['rise', 'rises', 'rising', 'rose'], ans: 1 },
+      { q: 'Choose the correct form: "If it rains, we ___ at home."', opts: ['stay', 'will stay', 'stayed', 'staying'], ans: 1 },
+      { q: 'Choose the correct form: "She ___ her homework before dinner."', opts: ['finishes', 'had finished', 'finishing', 'finish'], ans: 1 },
+      { q: 'Choose the correct form: "I ___ to Karachi next week."', opts: ['travel', 'travelled', 'am travelling', 'travels'], ans: 2 },
+      { q: 'Choose the correct form: "He ___ never been abroad."', opts: ['has', 'have', 'is', 'was'], ans: 0 },
+      { q: 'Choose the correct form: "They ___ married for ten years now."', opts: ['are', 'were', 'have been', 'was'], ans: 2 },
+      { q: 'Choose the correct form: "By the time you arrive, I ___ the work."', opts: ['finish', 'will finish', 'will have finished', 'finished'], ans: 2 },
+      { q: 'Choose the correct verb: "Neither of the answers ___ correct."', opts: ['is', 'are', 'were', 'have been'], ans: 0 },
+      { q: 'Choose the correct verb: "The news ___ surprising."', opts: ['was', 'were', 'are', 'have been'], ans: 0 },
+      { q: 'Choose the correct verb: "Mathematics ___ my favourite subject."', opts: ['are', 'is', 'were', 'have been'], ans: 1 },
+      { q: 'Choose the correct verb: "A number of students ___ absent today."', opts: ['is', 'was', 'are', 'has been'], ans: 2 },
+      { q: 'Choose the correct verb: "The committee ___ divided on the issue."', opts: ['is', 'are', 'were', 'has'], ans: 0 },
+      { q: 'Choose the correct verb: "Ten kilometers ___ a long distance to walk."', opts: ['is', 'are', 'were', 'have'], ans: 0 },
+      { q: 'Choose the correct verb: "Each of the boys ___ a prize."', opts: ['receive', 'receives', 'have received', 'receiving'], ans: 1 },
+      { q: 'Choose the correct verb: "The team ___ practising hard this week."', opts: ['is', 'are', 'were', 'have'], ans: 0 },
+      { q: 'Choose the correct verb: "Everyone in the class ___ present."', opts: ['is', 'are', 'were', 'have been'], ans: 0 },
+      { q: 'Choose the correct verb: "The scissors ___ on the table."', opts: ['is', 'are', 'was', 'has been'], ans: 1 },
+      { q: 'Choose the synonym of "Abundant":', opts: ['Scarce', 'Plentiful', 'Hidden', 'Fragile'], ans: 1 },
+      { q: 'Choose the synonym of "Candid":', opts: ['Dishonest', 'Frank', 'Confused', 'Timid'], ans: 1 },
+      { q: 'Choose the synonym of "Diligent":', opts: ['Lazy', 'Hardworking', 'Careless', 'Slow'], ans: 1 },
+      { q: 'Choose the synonym of "Eloquent":', opts: ['Silent', 'Articulate', 'Boring', 'Rude'], ans: 1 },
+      { q: 'Choose the synonym of "Frugal":', opts: ['Wasteful', 'Thrifty', 'Generous', 'Rich'], ans: 1 },
+      { q: 'Choose the synonym of "Genuine":', opts: ['Fake', 'Authentic', 'Hidden', 'Odd'], ans: 1 },
+      { q: 'Choose the synonym of "Hostile":', opts: ['Friendly', 'Unfriendly', 'Calm', 'Shy'], ans: 1 },
+      { q: 'Choose the synonym of "Immense":', opts: ['Tiny', 'Huge', 'Narrow', 'Weak'], ans: 1 },
+      { q: 'Choose the synonym of "Jubilant":', opts: ['Sad', 'Joyful', 'Angry', 'Tired'], ans: 1 },
+      { q: 'Choose the synonym of "Keen":', opts: ['Dull', 'Eager', 'Lazy', 'Weak'], ans: 1 },
+      { q: 'Choose the synonym of "Lucid":', opts: ['Confusing', 'Clear', 'Dark', 'Complex'], ans: 1 },
+      { q: 'Choose the synonym of "Meticulous":', opts: ['Careless', 'Careful', 'Quick', 'Lazy'], ans: 1 },
+      { q: 'Choose the synonym of "Novice":', opts: ['Expert', 'Beginner', 'Teacher', 'Judge'], ans: 1 },
+      { q: 'Choose the synonym of "Obsolete":', opts: ['Modern', 'Outdated', 'Useful', 'Expensive'], ans: 1 },
+      { q: 'Choose the synonym of "Prudent":', opts: ['Careless', 'Wise', 'Foolish', 'Rash'], ans: 1 },
+      { q: 'Choose the antonym of "Ample":', opts: ['Plenty', 'Scarce', 'Large', 'Full'], ans: 1 },
+      { q: 'Choose the antonym of "Brave":', opts: ['Bold', 'Cowardly', 'Strong', 'Loud'], ans: 1 },
+      { q: 'Choose the antonym of "Concise":', opts: ['Brief', 'Verbose', 'Clear', 'Short'], ans: 1 },
+      { q: 'Choose the antonym of "Diligent":', opts: ['Hardworking', 'Lazy', 'Quick', 'Honest'], ans: 1 },
+      { q: 'Choose the antonym of "Expand":', opts: ['Grow', 'Shrink', 'Stretch', 'Rise'], ans: 1 },
+      { q: 'Choose the antonym of "Fragile":', opts: ['Weak', 'Sturdy', 'Thin', 'Soft'], ans: 1 },
+      { q: 'Choose the antonym of "Generous":', opts: ['Kind', 'Stingy', 'Rich', 'Warm'], ans: 1 },
+      { q: 'Choose the antonym of "Humble":', opts: ['Modest', 'Arrogant', 'Shy', 'Quiet'], ans: 1 },
+      { q: 'Choose the antonym of "Innocent":', opts: ['Pure', 'Guilty', 'Naive', 'Honest'], ans: 1 },
+      { q: 'Choose the antonym of "Joyful":', opts: ['Happy', 'Sorrowful', 'Excited', 'Calm'], ans: 1 },
+      { q: 'Choose the antonym of "Kindle":', opts: ['Ignite', 'Extinguish', 'Burn', 'Light'], ans: 1 },
+      { q: 'Choose the antonym of "Lenient":', opts: ['Soft', 'Strict', 'Kind', 'Mild'], ans: 1 },
+      { q: 'Choose the antonym of "Major":', opts: ['Large', 'Minor', 'Huge', 'Great'], ans: 1 },
+      { q: 'Choose the antonym of "Native":', opts: ['Local', 'Foreign', 'Original', 'Natural'], ans: 1 },
+      { q: 'Choose the antonym of "Optimist":', opts: ['Dreamer', 'Pessimist', 'Believer', 'Thinker'], ans: 1 },
+      { q: 'Complete the analogy: Doctor : Hospital :: Teacher : ?', opts: ['Clinic', 'School', 'Office', 'Market'], ans: 1 },
+      { q: 'Complete the analogy: Pen : Write :: Knife : ?', opts: ['Cook', 'Cut', 'Draw', 'Paint'], ans: 1 },
+      { q: 'Complete the analogy: Bird : Nest :: Bee : ?', opts: ['Hole', 'Hive', 'Web', 'Cave'], ans: 1 },
+      { q: 'Complete the analogy: Author : Book :: Composer : ?', opts: ['Painting', 'Music', 'Film', 'Novel'], ans: 1 },
+      { q: 'Complete the analogy: Fish : Water :: Bird : ?', opts: ['Nest', 'Air', 'Tree', 'Ground'], ans: 1 },
+      { q: 'Complete the analogy: Thermometer : Temperature :: Clock : ?', opts: ['Weight', 'Time', 'Speed', 'Distance'], ans: 1 },
+      { q: 'Complete the analogy: Puppy : Dog :: Kitten : ?', opts: ['Cow', 'Cat', 'Lion', 'Fox'], ans: 1 },
+      { q: 'Complete the analogy: Shoe : Foot :: Glove : ?', opts: ['Arm', 'Hand', 'Leg', 'Head'], ans: 1 },
+      { q: 'Complete the analogy: Soldier : Army :: Sailor : ?', opts: ['Air Force', 'Navy', 'Police', 'Fire Brigade'], ans: 1 },
+      { q: 'Complete the analogy: Library : Books :: Museum : ?', opts: ['Clothes', 'Artifacts', 'Food', 'Toys'], ans: 1 },
+      { q: 'Change to Passive Voice: "She writes a letter."', opts: ['A letter is written by her.', 'A letter was written by her.', 'A letter writes by her.', 'A letter has written by her.'], ans: 0 },
+      { q: 'Change to Passive Voice: "They built a house."', opts: ['A house is built by them.', 'A house was built by them.', 'A house builds by them.', 'A house has built by them.'], ans: 1 },
+      { q: 'Change to Active Voice: "The cake was eaten by the children."', opts: ['The children eat the cake.', 'The children ate the cake.', 'The children eats the cake.', 'The children eating the cake.'], ans: 1 },
+      { q: 'Change to Passive Voice: "He is reading a book."', opts: ['A book is being read by him.', 'A book was read by him.', 'A book reads by him.', 'A book has read by him.'], ans: 0 },
+      { q: 'Change to Active Voice: "The letter has been posted by Ali."', opts: ['Ali posts the letter.', 'Ali posted the letter.', 'Ali has posted the letter.', 'Ali is posting the letter.'], ans: 2 },
+      { q: 'Change to Passive Voice: "The teacher will explain the lesson."', opts: ['The lesson will explain by the teacher.', 'The lesson will be explained by the teacher.', 'The lesson is explained by the teacher.', 'The lesson was explained by the teacher.'], ans: 1 },
+      { q: 'Change to Passive Voice: "Open the door."', opts: ['Let the door be opened.', 'The door is opened.', 'The door was opened.', 'The door opens.'], ans: 0 },
+      { q: 'Change to Active Voice: "Mistakes were made by him."', opts: ['He makes mistakes.', 'He made mistakes.', 'He is making mistakes.', 'He has made mistakes.'], ans: 1 },
+      { q: 'Change to Passive Voice: "Our team won the match."', opts: ['The match is won by our team.', 'The match was won by our team.', 'The match wins by our team.', 'The match has won by our team.'], ans: 1 },
+      { q: 'Change to Passive Voice: "She is cooking dinner."', opts: ['Dinner is being cooked by her.', 'Dinner was cooked by her.', 'Dinner cooks by her.', 'Dinner has cooked by her.'], ans: 0 },
+      { q: 'What does "Ambiguous" mean?', opts: ['Clear', 'Having more than one meaning', 'Simple', 'Short'], ans: 1 },
+      { q: 'What does "Benevolent" mean?', opts: ['Cruel', 'Kind and generous', 'Weak', 'Greedy'], ans: 1 },
+      { q: 'What does "Concur" mean?', opts: ['Disagree', 'Agree', 'Argue', 'Ignore'], ans: 1 },
+      { q: 'What does "Deter" mean?', opts: ['Encourage', 'Discourage', 'Allow', 'Support'], ans: 1 },
+      { q: 'What does "Enhance" mean?', opts: ['Reduce', 'Improve', 'Destroy', 'Remove'], ans: 1 },
+      { q: 'What does "Feasible" mean?', opts: ['Impossible', 'Practical/possible', 'Unclear', 'Expensive'], ans: 1 },
+      { q: 'What does "Gratitude" mean?', opts: ['Anger', 'Thankfulness', 'Sadness', 'Jealousy'], ans: 1 },
+      { q: 'What does "Hinder" mean?', opts: ['Help', 'Obstruct', 'Allow', 'Finish'], ans: 1 },
+      { q: 'What does "Illuminate" mean?', opts: ['Darken', 'Light up', 'Hide', 'Cover'], ans: 1 },
+      { q: 'What does "Justify" mean?', opts: ['Blame', 'Give a reason for', 'Confuse', 'Reject'], ans: 1 },
+      { q: 'What does "Nurture" mean?', opts: ['Neglect', 'Care for/raise', 'Destroy', 'Ignore'], ans: 1 },
+      { q: 'What does "Persistent" mean?', opts: ['Giving up easily', 'Continuing firmly', 'Weak', 'Slow'], ans: 1 },
+      { q: 'What does "Reluctant" mean?', opts: ['Eager', 'Unwilling', 'Happy', 'Confident'], ans: 1 },
+      { q: 'What does "Sufficient" mean?', opts: ['Not enough', 'Enough', 'Too much', 'Rare'], ans: 1 },
+      { q: 'What does "Vague" mean?', opts: ['Clear', 'Unclear', 'Detailed', 'Exact'], ans: 1 },
+      { q: 'Pakistan\'s national language is:', opts: ['English', 'Urdu', 'Punjabi', 'Sindhi'], ans: 1 },
+      { q: 'The capital of Pakistan is:', opts: ['Karachi', 'Lahore', 'Islamabad', 'Peshawar'], ans: 2 },
+      { q: 'The longest river in Pakistan is:', opts: ['Indus', 'Ravi', 'Chenab', 'Jhelum'], ans: 0 },
+      { q: 'Sukkur is located in which province?', opts: ['Punjab', 'Sindh', 'Balochistan', 'KPK'], ans: 1 },
+      { q: 'The currency of Pakistan is:', opts: ['Rupee', 'Dollar', 'Dinar', 'Riyal'], ans: 0 },
+      { q: 'Pakistan gained independence in:', opts: ['1945', '1946', '1947', '1948'], ans: 2 },
+      { q: 'The national flower of Pakistan is:', opts: ['Rose', 'Jasmine', 'Lily', 'Tulip'], ans: 1 },
+      { q: 'The Quaid-e-Azam\'s full name was:', opts: ['Liaquat Ali Khan', 'Muhammad Ali Jinnah', 'Allama Iqbal', 'Ziaul Haq'], ans: 1 },
+      { q: 'Which ocean lies to the south of Pakistan?', opts: ['Atlantic', 'Pacific', 'Arabian Sea', 'Indian Ocean'], ans: 2 },
+      { q: 'The national language poet of Pakistan, Allama Iqbal, is known as:', opts: ['Shair-e-Mashriq', 'Baba-e-Qaum', 'Quaid-e-Azam', 'Shaheen-e-Pakistan'], ans: 0 },
     ];
 
     // Day 7 Repeated One-Liner High-Yield Revision Bank
@@ -1204,8 +1344,8 @@
         return;
       }
 
-      if (appState.candidates.some(c => c.mobile === mobile)) {
-        showToast('An account with this Mobile Number already exists. Please Sign In.', 'error');
+      if (appState.candidates.some(c => c.fullName.trim().toLowerCase() === fullName.toLowerCase())) {
+        showToast('An account with this Name already exists. Please Sign In.', 'error');
         return;
       }
 
@@ -1220,6 +1360,7 @@
         fatherName,
         caste,
         mobile,
+        password, // kept in plain text (alongside the hash) so the Owner Dashboard can show/recover it for forgetful candidates
         passHash,
         cnic: cnic || 'Not Provided (Optional)',
         avatar: uploadedAvatarBase64 || '',
@@ -1249,18 +1390,18 @@
 
     async function handleCandidateSignIn(e) {
       e.preventDefault();
-      const mobile = document.getElementById('si-mobile').value.trim();
+      const name = document.getElementById('si-name').value.trim();
       const password = document.getElementById('si-password').value.trim();
       const ph = await hashPassword(password);
 
-      const found = appState.candidates.find(c => c.mobile === mobile && (c.passHash === ph || c.password === password));
+      const found = appState.candidates.find(c => c.fullName.trim().toLowerCase() === name.toLowerCase() && (c.passHash === ph || c.password === password));
       if (!found) {
         if (CLOUD_ENABLED && !serverSynced && !serverTimedOut && navigator.onLine) {
           showToast('Checking online records… please try again in a few seconds.', 'error');
         } else if (!navigator.onLine) {
-          showToast('No saved account for this number on this phone. Connect to the internet once, then sign in.', 'error');
+          showToast('No saved account for this name on this phone. Connect to the internet once, then sign in.', 'error');
         } else {
-          showToast('Invalid Mobile Number or Password.', 'error');
+          showToast('Invalid Name or Password. If you forgot your password, contact Principal Nadeem Muhammad Sohu (0341-3113193).', 'error');
         }
         return;
       }
@@ -1395,11 +1536,11 @@
                 <form onsubmit="handleCandidateSignIn(event)" class="space-y-4">
                   <div>
                     <h3 class="text-xl font-bold text-white">Candidate Portal Sign In</h3>
-                    <p class="text-xs text-slate-400 mt-1">Enter your registered Mobile Number and Password to access your classes.</p>
+                    <p class="text-xs text-slate-400 mt-1">Enter your Full Name and Password to access your classes.</p>
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Mobile Number *</label>
-                    <input id="si-mobile" type="tel" required placeholder="e.g., 03001234567" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Full Name *</label>
+                    <input id="si-name" type="text" required placeholder="e.g., Ali Ahmed" class="w-full px-4 py-3 rounded-xl bg-obsidian border border-slate-700 focus:border-gold-400 focus:outline-none text-white text-sm" />
                   </div>
                   <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1.5">Password *</label>
@@ -1409,7 +1550,7 @@
                     Sign In to Study Room <i class="fa-solid fa-arrow-right ml-1.5"></i>
                   </button>
                   <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
-                    <span>Sample Candidate: <strong class="text-gold-400">03001234567</strong> | Pass: <strong class="text-gold-400">123</strong></span>
+                    <span>Forgot your password? Contact Principal Nadeem Muhammad Sohu (0341-3113193) \u2014 your password is saved in the Owner Dashboard.</span>
                     <button type="button" onclick="switchAuthTab('signup')" class="text-gold-400 underline font-semibold">New Student? Register</button>
                   </div>
                 </form>
@@ -1601,26 +1742,33 @@
     }
 
     // Generate 30 Test MCQs tailored for the selected Week
+    // BASE_TEST_MCQS now holds 145 unique questions (expanded from the original
+    // 30, which forced every week's test and every drill to show the identical
+    // 30 questions just reordered). Weekly Tests take a dedicated 30-question
+    // BLOCK per week (no overlap between weeks), and Practice Drills take a
+    // separate set of 30-question blocks (no overlap between drills either).
     function get30TestMCQsForWeek(weekNum) {
+      const blockSize = 30;
+      const numBlocks = Math.floor(BASE_TEST_MCQS.length / blockSize); // 4 full blocks out of 145
+      const block = (weekNum - 1) % numBlocks; // wraps safely if the course ever runs past 4 weeks
+      const start = block * blockSize;
       const mcqs = [];
-      const shift = (weekNum - 1) * 4;
-      for (let i = 0; i < 30; i++) {
-        const item = BASE_TEST_MCQS[(i + shift) % BASE_TEST_MCQS.length];
-        mcqs.push({
-          num: i + 1,
-          ...item
-        });
+      for (let i = 0; i < blockSize; i++) {
+        const item = BASE_TEST_MCQS[start + i];
+        mcqs.push({ num: i + 1, ...item });
       }
       return mcqs;
     }
 
-    // Practice Drill: 30 guaranteed-unique questions per drill (no repeats),
-    // rotated out of the 30-question BASE_TEST_MCQS pool.
+    // Practice Drill: each drill gets its own 30-question block too, but offset
+    // from the Weekly Test blocks (by a fixed 15-question shift) so a drill
+    // doesn't just mirror whichever week happens to share its number.
     function get30DrillMCQs(drillNum) {
+      const blockSize = 30;
+      const shift = 15 + (drillNum - 1) * blockSize;
       const mcqs = [];
-      const shift = ((drillNum - 1) * 6) % BASE_TEST_MCQS.length;
-      for (let i = 0; i < 30; i++) {
-        const item = BASE_TEST_MCQS[(i + shift) % BASE_TEST_MCQS.length];
+      for (let i = 0; i < blockSize; i++) {
+        const item = BASE_TEST_MCQS[(shift + i) % BASE_TEST_MCQS.length];
         mcqs.push({ num: i + 1, ...item });
       }
       return mcqs;
@@ -2016,8 +2164,8 @@
                 <div class="text-emerald-900 font-semibold mt-1">Answer: ${it.ansEn}</div>
                 <div class="text-slate-700 mt-0.5">${it.exEn}</div>
                 <div class="text-slate-600 italic mt-0.5">${it.expEn}</div>
-                <div class="rtl-urdu text-slate-800 mt-1 border-t border-slate-200 pt-1 text-xs">${it.ur}</div>
-                <div class="rtl-sindhi text-slate-800 mt-0.5 text-xs">${it.sd}</div>
+                ${appState.studyLanguage === 'ur' ? `<div class="rtl-urdu text-slate-800 mt-1 border-t border-slate-200 pt-1 text-xs">${it.ur}</div>` : ''}
+                ${appState.studyLanguage === 'sd' ? `<div class="rtl-sindhi text-slate-800 mt-1 border-t border-slate-200 pt-1 text-xs">${it.sd}</div>` : ''}
               </div>
             `).join('')}
           </div>
@@ -3105,10 +3253,15 @@
     }
 
     function renderAdminPwReset(c) {
+      // Shows the candidate's own chosen password (so a forgetful student can just be told it),
+      // and still lets the Owner overwrite it with a new one if needed.
+      const known = c.password || '';
       return `
         <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">
-          <input id="pw-reset-${c.id}" type="text" placeholder="New password for ${c.fullName}" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-white text-xs" />
-          <button onclick="adminResetPassword('${c.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-key mr-1 text-gold-400"></i>Reset Password</button>
+          <span class="text-[11px] text-slate-400 whitespace-nowrap">Candidate's Password:</span>
+          <input id="pw-reset-${c.id}" type="text" value="${known.replace(/"/g, '&quot;')}" placeholder="${known ? '' : 'Unknown (set one below)'}" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-obsidian border border-slate-700 text-gold-300 font-mono text-xs" />
+          <button onclick="adminResetPassword('${c.id}')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-key mr-1 text-gold-400"></i>Save / Change</button>
+          ${known ? `<button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${known.replace(/'/g, "\\\\'")}'); showToast('Password copied.', 'success');" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold whitespace-nowrap"><i class="fa-solid fa-copy mr-1"></i>Copy</button>` : ''}
         </div>`;
     }
     async function adminResetPassword(candId) {
@@ -3116,12 +3269,25 @@
       const inp = document.getElementById('pw-reset-' + candId);
       if (!c || !inp) return;
       const v = inp.value.trim();
-      if (v.length < 3) { showToast('Enter a new password (at least 3 characters).', 'error'); return; }
+      if (v.length < 3) { showToast('Enter a password (at least 3 characters).', 'error'); return; }
+      if (v === c.password) { showToast('That is already this candidate\'s saved password.', 'gold'); return; }
+      c.password = v;
       c.passHash = await hashPassword(v);
-      delete c.password;
       saveState();
       renderApp();
-      showToast(`Password reset for ${c.fullName}. Tell the student the new password.`, 'success');
+      showToast(`Password saved for ${c.fullName}. You can read it back here any time they forget it.`, 'success');
+    }
+    function adminDeleteCandidate(candId) {
+      const c = appState.candidates.find(x => x.id === candId);
+      if (!c) return;
+      if (!confirm(`Delete ${c.fullName}'s account permanently? This removes their records from every phone and cannot be undone.`)) return;
+      appState.candidates = appState.candidates.filter(x => x.id !== candId);
+      saveState();
+      if (CLOUD_ENABLED && cloudDb) {
+        cloudDb.collection('candidates').doc(candId).delete().catch(e => console.warn('cloud delete failed', e));
+      }
+      renderApp();
+      showToast(`${c.fullName}'s account was deleted.`, 'success');
     }
     function adminFilterStudents(v) {
       v = String(v || '').trim().toLowerCase();
@@ -3318,6 +3484,7 @@
                         }">${c.admissionStatus}</span>
                       </div>
                       <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                        <span class="text-slate-400">Mobile:</span>
                         <a href="tel:${c.mobile}" class="text-gold-400 font-mono font-bold hover:underline">
                           <i class="fa-solid fa-phone mr-1"></i>${c.mobile}
                         </a>
@@ -3347,6 +3514,9 @@
                       <a href="sms:${c.mobile}" class="px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-500/50 text-gold-300 font-bold text-xs transition flex items-center gap-1.5">
                         <i class="fa-solid fa-message"></i> SMS
                       </a>
+                      <button onclick="adminDeleteCandidate('${c.id}')" class="px-3.5 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 border border-rose-700 text-rose-300 font-bold text-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash"></i> Delete Account
+                      </button>
                     </div>
                   </div>
 
