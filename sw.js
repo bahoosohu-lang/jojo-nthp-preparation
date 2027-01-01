@@ -1,12 +1,12 @@
 // Jojo NTHP — offline cache (keeps the app working without internet)
-const CACHE = 'jojo-nthp-v5';
+const CACHE = 'jojo-nthp-v6';
 const PRECACHE = [
   './',
   './index.html',
-  './materials/english.html',
-  './materials/practice.html',
-  './materials/maths.html',
-  './materials/other.html',
+  './english.html',
+  './practice.html',
+  './maths.html',
+  './other.html',
   'https://cdn.tailwindcss.com',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', event => {
   if (url.hostname === 'firestore.googleapis.com' || url.hostname.endsWith('firebaseio.com')) return;
 
   // Pages: try the internet first (to get updates), fall back to saved copy when offline
-  if (req.mode === 'navigate' && !url.pathname.includes('/materials/')) {
+  if (req.mode === 'navigate' && !/(english|maths|other|practice)\.html$/.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {

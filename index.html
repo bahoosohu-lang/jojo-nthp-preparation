@@ -3520,7 +3520,7 @@ const isOwner = () => myMail() === OWNER_MAIL;
   btn.type='button'; btn.textContent='📚 Material';
   btn.style.cssText='position:fixed;right:12px;bottom:140px;z-index:9998;padding:12px 16px;border-radius:999px;background:#16a34a;color:#fff;font-weight:800;display:none';
   box.style.cssText='position:fixed;inset:0;z-index:9999;background:#052e1b;color:#fff;display:none;flex-direction:column;padding:16px;gap:12px;overflow:auto';
-  const link=(f,t)=>'<a href="materials/'+f+'.html" style="display:block;padding:18px;border-radius:14px;background:#0f5132;font-weight:800">'+t+'</a>';
+  const link=(f,t)=>'<a href="'+f+'.html" style="display:block;padding:18px;border-radius:14px;background:#0f5132;font-weight:800">'+t+'</a>';
   box.innerHTML='<div style="display:flex"><b style="flex:1">📚 Preparation Material</b><button type="button" id="mat-close">✕</button></div>'+link('practice','📝 Learn and Test')+link('english','English')+link('maths','Mathematics')+link('other','Other (not in syllabus)');
   document.body.append(btn,box);
   btn.onclick=()=>{box.style.display='flex';};
